@@ -340,6 +340,7 @@ function setSync(s){sync=s;var el=document.getElementById("sync");if(el)el.textC
 function syncText(){return sync==="ok"?"Salvato sul tuo account, lo ritrovi su ogni dispositivo.":sync==="saving"?"Salvataggio in corso…":
   sync==="wait"?"Collegamento al salvataggio…":"Salvato solo su questo dispositivo."}
 function commit(){S.updatedAt=Date.now();setPend(true);saveLocal();render();queueSave()}
+function commitQuiet(){S.updatedAt=Date.now();setPend(true);saveLocal();queueSave()}
 function boot(){
   var c=window.claude; if(!c||!c.use){setSync("local");return}
   Promise.all([c.use("db"),c.use("user")]).then(function(r){
@@ -494,7 +495,7 @@ function session(){
     o+='</div>'});
   o+='<div class="pad" style="border-top:1px solid var(--line);display:flex;flex-direction:column"><button class="link" data-act="manual">'+(e.manual?"Togli il segno di seduta fatta":"Segna tutta la seduta come fatta")+'</button></div></section>';
   return o}
-function fields(x,sg){return x.run?"":'<div class="steps"'+(x.bw?' style="grid-template-columns:1fr"':'')+'>'+(x.bw?"":stepper("Kg","kg",x.id,sg.kg,x.step))+stepper("Reps ultima serie","reps",x.id,sg.reps,1)+'</div>'}
+function fields(x,sg){return x.run?"":'<div class="steps"'+(x.bw?' style="grid-template-columns:1fr"':'')+'>'+(x.bw?"":stepper("Kg","kg",x.id,sg.kg,1))+stepper("Reps ultima serie","reps",x.id,sg.reps,1)+'</div>'}
 function oneBody(s,x,i){var sg=suggest(vw,s,x),o='<div class="exbody"><span class="small muted">'+h(x.cue)+'</span><div class="hint'+(sg.up?" up":"")+'">'+h(sg.hint)+'</div>'+fields(x,sg);
   if(!i.done)o+='<button class="big" data-act="setdone" data-id="'+x.id+'">'+(x.run?'Sprint ':'Serie ')+(i.n+1)+' di '+i.t+(x.run?' fatto':' fatta')+'</button><div class="next">Poi '+restTxt(x.rest)+' di recupero, parte da solo</div>';
   else o+='<button class="big okk" data-act="openex" data-id="'+x.id+'">Esercizio chiuso</button>';
@@ -707,13 +708,13 @@ var ACT={
   adj:function(d){S.adj=Math.max(-4,Math.min(6,S.adj+ +d.d));commit()}
 };
 var IN={
-  kg:function(v,d){var n=num(v);if(n===null)return;logFor(d.id).kg=Math.max(0,n);commit()},
-  reps:function(v,d){var n=num(v);if(n===null)return;logFor(d.id).reps=Math.max(0,Math.round(n));commit()},
+  kg:function(v,d){var n=num(v);if(n===null)return;logFor(d.id).kg=Math.max(0,Math.round(n*100)/100);commitQuiet()},
+  reps:function(v,d){var n=num(v);if(n===null)return;logFor(d.id).reps=Math.max(0,Math.round(n));commitQuiet()},
   start:function(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;S.start=iso(monday(parse(v)));S.from=S.start;goToday();commit()},
   startw:function(v){var n=num(v);if(n===null||n<30||n>250)return;S.startWeight=n;commit()}
 };
 document.addEventListener("click",function(e){var t=e.target.closest("[data-act]");if(t&&!t.disabled&&ACT[t.dataset.act])ACT[t.dataset.act](t.dataset)});
-document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches(".step input")){if(!num(t.value))t.value="";setTimeout(function(){try{t.select()}catch(x){}},0)}});
+document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches(".step input")){if(!num(t.value)){t.value="";return}var v0=t.value;setTimeout(function(){try{if(t.value===v0)t.select()}catch(x){}},0)}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".step input"))e.target.blur()});
 document.addEventListener("change",function(e){var t=e.target.closest("[data-in]");if(t&&IN[t.dataset.in])IN[t.dataset.in](t.value,t.dataset)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(iso(today())!==dayKey){goToday();render()}if(rest)tick()}});
