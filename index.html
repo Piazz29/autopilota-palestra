@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Autopilota Palestra</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -37,6 +37,8 @@
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+html,body,button,input,textarea,a,label{touch-action:manipulation}
+input,textarea,select{font-size:16px}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .wrap{max-width:520px;margin-inline:auto;padding-inline:16px;padding-block:14px calc(var(--tab) + 96px);display:flex;flex-direction:column;gap:14px}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -394,15 +396,20 @@ function weightDue(){var w=closedWeek();return w!==null&&weekAvg(w)===null?w:nul
 function waistWeek(){var d=waistDue();return d!==null?d:clampW(cw)}
 function waistLast(){var ks=Object.keys(S.waist).map(Number).sort(function(a,b){return a-b});return ks.length?S.waist[ks[ks.length-1]]:86}
 function weekDone(w){return ORDER.filter(function(s){return sessDone(w,s)}).length}
-function lastLog(w,s,id){for(var k=w-1;k>=1;k--){if(DELOAD[k])continue;var e=S.log[key(k,s)],l=e&&e.ex&&e.ex[id];if(l&&l.sets>0)return l}return null}
+function lastLog(w,s,id){var cur=sessDate(w,s),best=null,bd=null;
+  for(var k in S.log){var a=k.split("-"),ww=+a[0],ss=a[1];if(!P[ss]||DELOAD[ww])continue;
+    var l=S.log[k].ex&&S.log[k].ex[id];if(!l||!(l.sets>0))continue;
+    var d=sessDate(ww,ss);if(diff(d,cur)>=0)continue;if(!bd||diff(d,bd)>0){bd=d;best=l}}
+  return best}
 function suggest(w,s,ex){
   var cur=entry(w,s).ex[ex.id]||{}, last=lastLog(w,s,ex.id), kg=0, reps=ex.lo, hint, up=false;
   if(ex.run)return {kg:0,reps:0,hint:DELOAD[w]?"Settimana di scarico: sprint all'80%, stesse ripetute.":(w<=2?"Prime 2 settimane: al 90%, per abituare i femorali.":"Al massimo. Se senti tirare il femorale, fermati lì."),up:false};
   if(DELOAD[w]){ if(last){kg=last.kg||0;reps=last.reps||ex.lo} hint="Settimana di scarico: metà serie, stessi kg, lontano dal cedimento." }
   else if(ex.bw){ if(last){reps=(last.reps||ex.lo)+1; hint="Ultima volta "+last.reps+" reps a cedimento. Batti quel numero"+((last.reps||0)>=ex.hi?", oppure allunga la tenuta a 4 s.":".")} else hint="A cedimento, tutte e 3 le serie. Segna le reps dell'ultima." }
   else if(!last){ hint=ex.fail?"A cedimento. Scegli un peso con cui cedi tra "+ex.lo+" e "+ex.hi+" reps.":"Prima volta: scegli un peso da "+ex.lo+"-"+ex.hi+" reps tenendone "+ex.rir+" di margine." }
-  else if((last.reps||0)>=ex.hi){ kg=(last.kg||0)+ex.step; up=true; hint="Ultima volta "+fmt(last.kg||0)+" kg × "+last.reps+". Sali a "+fmt(kg)+" kg." }
-  else { kg=last.kg||0; reps=Math.min(ex.hi,(last.reps||ex.lo)+1); hint="Ultima volta "+fmt(kg)+" kg × "+last.reps+". Stesso peso, "+(ex.fail?"a cedimento: batti le ":"punta a ")+reps+" reps." }
+  else if((last.reps||0)>=ex.hi){ kg=(last.kg||0)+ex.step; up=true; hint="Ultima volta "+fmt(last.kg||0)+" kg × "+last.reps+": range chiuso. Oggi "+fmt(kg)+" kg, punta ad almeno "+ex.lo+" reps." }
+  else if(last.kg>0&&(last.reps||0)<ex.lo-1){ kg=Math.max(0,Math.round((last.kg-ex.step)*100)/100); hint="Ultima volta "+fmt(last.kg)+" kg × "+last.reps+": sotto il range. Oggi "+fmt(kg)+" kg, punta a "+ex.lo+"-"+ex.hi+" reps." }
+  else { kg=last.kg||0; reps=Math.min(ex.hi,(last.reps||ex.lo)+1); hint="Ultima volta "+fmt(kg)+" kg × "+last.reps+". Oggi stesso peso, "+(ex.fail?"a cedimento: punta ad almeno ":"punta a ")+reps+" reps." }
   return {kg:cur.kg!==undefined?cur.kg:kg, reps:cur.reps!==undefined?cur.reps:reps, hint:hint, up:up}
 }
 function restTxt(sec){return sec>=120?fmt(sec/60)+" min":sec+" s"}
@@ -494,7 +501,7 @@ function ssBody(s,b,I){var cur=I.cur,o='<div class="exbody">';
   var u=I.it.filter(function(i){return i.x.id===lastSetId&&i.n>0})[0]||I.it.filter(function(i){return i.n>0}).sort(function(a,c){return c.n-a.n})[0];
   if(u)o+='<button class="link" data-act="setundo" data-id="'+u.x.id+'">Annulla l\'ultima serie di '+h(u.x.name)+'</button>';
   return o+'</div>'}
-function stepper(label,f,id,val,step){var iid="in-"+f+"-"+id;return '<div class="step"><label for="'+iid+'">'+label+'</label><div><button data-act="bump" data-f="'+f+'" data-id="'+id+'" data-d="'+(-step)+'" aria-label="Meno">−</button><input id="'+iid+'" type="number" inputmode="decimal" step="any" min="0" value="'+val+'" data-in="'+f+'" data-id="'+id+'"><button data-act="bump" data-f="'+f+'" data-id="'+id+'" data-d="'+step+'" aria-label="Più">+</button></div></div>'}
+function stepper(label,f,id,val,step){var iid="in-"+f+"-"+id;return '<div class="step"><label for="'+iid+'">'+label+'</label><div><button data-act="bump" data-f="'+f+'" data-id="'+id+'" data-d="'+(-step)+'" aria-label="Meno">−</button><input id="'+iid+'" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="'+(+val?String(val).replace(".",","):"")+'" data-in="'+f+'" data-id="'+id+'"><button data-act="bump" data-f="'+f+'" data-id="'+id+'" data-d="'+step+'" aria-label="Più">+</button></div></div>'}
 
 function workPill(){var r=running();if(!r)return "";
   return '<button class="work" data-act="gowork" aria-label="Allenamento in corso, vai alla seduta"><span>'+P[r.s].name+' in corso · restano circa '+Math.round(estLeft(r.w,r.s)/60)+' min</span><span class="num" id="wk-pill">'+clock(Date.now()-r.e.t0)+'</span></button>'}
@@ -674,6 +681,8 @@ var IN={
   startw:function(v){var n=num(v);if(n===null||n<30||n>250)return;S.startWeight=n;commit()}
 };
 document.addEventListener("click",function(e){var t=e.target.closest("[data-act]");if(t&&!t.disabled&&ACT[t.dataset.act])ACT[t.dataset.act](t.dataset)});
+document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches(".step input")){if(!num(t.value))t.value="";setTimeout(function(){try{t.select()}catch(x){}},0)}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".step input"))e.target.blur()});
 document.addEventListener("change",function(e){var t=e.target.closest("[data-in]");if(t&&IN[t.dataset.in])IN[t.dataset.in](t.value,t.dataset)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(iso(today())!==dayKey){goToday();render()}if(rest)tick()}});
 
