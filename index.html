@@ -215,6 +215,8 @@ button.sub{flex-direction:row;align-items:center;gap:10px;min-height:50px}
 .subname{flex:1;min-width:0;font-weight:600}
 .subn{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .next{font-size:12.5px;color:var(--muted);text-align:center;margin-top:-4px}
+.sub.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--larch)}30%{box-shadow:0 0 0 7px color-mix(in srgb,var(--larch) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .toast{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:6;display:grid;place-items:center;pointer-events:none;padding:0 16px}
 .toast div{background:var(--done);color:var(--on-accent);font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:drop .45s cubic-bezier(.3,1.4,.5,1)}
 @keyframes drop{from{transform:translateY(-70px);opacity:0}}
@@ -409,21 +411,36 @@ function weightDue(){var w=closedWeek();return w!==null&&weekAvg(w)===null?w:nul
 function waistWeek(){var d=waistDue();return d!==null?d:clampW(cw)}
 function waistLast(){var ks=Object.keys(S.waist).map(Number).sort(function(a,b){return a-b});return ks.length?S.waist[ks[ks.length-1]]:86}
 function weekDone(w){return ORDER.filter(function(s){return sessDone(w,s)}).length}
-function lastLog(w,s,id){var cur=sessDate(w,s),best=null,bd=null;
+function histOf(l){if(!l||!(l.sets>0))return [];if(l.hist&&l.hist.length)return l.hist;var o=[];for(var i=0;i<l.sets;i++)o.push([l.kg||0,l.reps||0]);return o}
+function e1(kg,r){return kg*(1+r/30)}
+function bestE1(l){return Math.max.apply(null,histOf(l).map(function(x){return e1(x[0],x[1])}).concat([0]))}
+function volOf(l){return histOf(l).reduce(function(a,x){return a+(x[0]||1)*x[1]},0)}
+function prevLogs(w,s,id,n){var cur=sessDate(w,s),out=[];
   for(var k in S.log){var a=k.split("-"),ww=+a[0],ss=a[1];if(!P[ss]||DELOAD[ww])continue;
-    var l=S.log[k].ex&&S.log[k].ex[id];if(!l||!(l.sets>0))continue;
-    var d=sessDate(ww,ss);if(diff(d,cur)>=0)continue;if(!bd||diff(d,bd)>0){bd=d;best=l}}
-  return best}
+    var l=S.log[k].ex&&S.log[k].ex[id];if(!l||!(l.sets>0))continue;var d=sessDate(ww,ss);if(diff(d,cur)>=0)continue;out.push({d:d,l:l})}
+  out.sort(function(x,y){return diff(y.d,x.d)});return out.slice(0,n).map(function(x){return x.l})}
+function lastLog(w,s,id){return prevLogs(w,s,id,1)[0]||null}
+function r2(x){return Math.round(x*100)/100}
 function suggest(w,s,ex){
-  var cur=entry(w,s).ex[ex.id]||{}, last=lastLog(w,s,ex.id), kg=0, reps=ex.lo, hint, up=false;
-  if(ex.run)return {kg:0,reps:0,hint:DELOAD[w]?"Settimana di scarico: sprint all'80%, stesse ripetute.":(w<=2?"Prime 2 settimane: al 90%, per abituare i femorali.":"Al massimo. Se senti tirare il femorale, fermati lì."),up:false};
-  if(DELOAD[w]){ if(last){kg=last.kg||0;reps=last.reps||ex.lo} hint="Settimana di scarico: metà serie, stessi kg, lontano dal cedimento." }
-  else if(ex.bw){ if(last){reps=(last.reps||ex.lo)+1; hint="Ultima volta "+last.reps+" reps a cedimento. Batti quel numero"+((last.reps||0)>=ex.hi?", oppure allunga la tenuta a 4 s.":".")} else hint="A cedimento, tutte e 3 le serie. Segna le reps dell'ultima." }
-  else if(!last){ hint=ex.fail?"A cedimento. Scegli un peso con cui cedi tra "+ex.lo+" e "+ex.hi+" reps.":"Prima volta: scegli un peso da "+ex.lo+"-"+ex.hi+" reps tenendone "+ex.rir+" di margine." }
-  else if((last.reps||0)>=ex.hi){ kg=(last.kg||0)+ex.step; up=true; hint="Ultima volta "+fmt(last.kg||0)+" kg × "+last.reps+": range chiuso. Oggi "+fmt(kg)+" kg, punta ad almeno "+ex.lo+" reps." }
-  else if(last.kg>0&&(last.reps||0)<ex.lo-1){ kg=Math.max(0,Math.round((last.kg-ex.step)*100)/100); hint="Ultima volta "+fmt(last.kg)+" kg × "+last.reps+": sotto il range. Oggi "+fmt(kg)+" kg, punta a "+ex.lo+"-"+ex.hi+" reps." }
-  else { kg=last.kg||0; reps=Math.min(ex.hi,(last.reps||ex.lo)+1); hint="Ultima volta "+fmt(kg)+" kg × "+last.reps+". Oggi stesso peso, "+(ex.fail?"a cedimento: punta ad almeno ":"punta a ")+reps+" reps." }
-  return {kg:cur.kg!==undefined?cur.kg:kg, reps:cur.reps!==undefined?cur.reps:reps, hint:hint, up:up}
+  var cur=entry(w,s).ex[ex.id]||{},prev=prevLogs(w,s,ex.id,3),last=prev[0]||null,kg=0,reps=ex.lo,hint,goal="",up=false;
+  if(ex.run)return {kg:0,reps:0,hint:"Al massimo. Se senti tirare il femorale, fermati lì.",goal:"",up:false};
+  if(DELOAD[w]){if(last){var Hd=histOf(last);kg=Hd[0][0]||0;reps=Hd[0][1]||ex.lo}hint="Settimana di scarico: metà serie, stessi kg, lontano dal cedimento."}
+  else if(!last){hint=ex.bw?"A cedimento, tutte le serie. Segna le reps di ogni serie.":ex.fail?"A cedimento. Scegli un peso con cui cedi tra "+ex.lo+" e "+ex.hi+" reps.":"Prima volta: scegli un peso da "+ex.lo+"-"+ex.hi+" reps tenendone "+ex.rir+" di margine."}
+  else if(ex.bw){var Hb=histOf(last),tot=Hb.reduce(function(a,x){return a+x[1]},0);reps=Hb[0][1]+1;
+    hint="Ultima volta "+Hb.map(function(x){return x[1]}).join(" · ")+" reps. Oggi prima serie "+reps+".";goal="Da battere: "+tot+" reps in totale."}
+  else{
+    var H=histOf(last),k0=H[0][0]||0,r1=H[0][1]||0,E=bestE1(last),V=volOf(last),seq=H.map(function(x){return x[1]}).join(" · ");
+    var stall=prev.length>=3&&E<=bestE1(prev[2])+0.01&&V<=volOf(prev[2]);
+    if(stall&&k0>0){kg=Math.max(0,Math.round(k0*0.9/ex.step)*ex.step);reps=Math.min(ex.hi,r1+2);
+      hint="Fermo da 3 sedute a "+fmt(k0)+" kg. Oggi "+fmt(kg)+" kg (circa -10%) e più reps: prima serie "+reps+". Da qui si riparte a salire."}
+    else if(r1>=ex.hi){kg=r2(k0+ex.step);reps=Math.max(ex.lo,Math.min(ex.hi,Math.floor(30*(E/kg-1))));up=true;
+      hint="Range chiuso: "+fmt(k0)+" kg × "+seq+". Oggi "+fmt(kg)+" kg, prima serie "+reps+" reps, poi più che puoi."}
+    else if(r1<ex.lo-1&&k0>0){kg=Math.max(0,Math.min(r2(k0-ex.step),Math.floor(E/(1+(ex.lo+1)/30)/ex.step)*ex.step));reps=ex.lo+1;
+      hint="Troppo pesante l'ultima volta: "+fmt(k0)+" kg × "+seq+". Oggi "+fmt(kg)+" kg per stare nel range, punta a "+reps+" reps."}
+    else{kg=k0;reps=Math.min(ex.hi,r1+1);
+      hint="Ultima volta "+fmt(k0)+" kg × "+seq+". Oggi stesso peso, prima serie "+reps+" reps: una in più."}
+    goal="Volume da battere: "+Math.round(V).toLocaleString("it-IT")+" kg ("+H.length+" serie)."}
+  return {kg:cur.kg!==undefined?cur.kg:kg,reps:cur.reps!==undefined?cur.reps:reps,hint:hint,goal:goal,up:up}
 }
 function restTxt(sec){return sec>=120?fmt(sec/60)+" min":sec+" s"}
 function exMeta(x,t){return x.run?t+" × 30 m":t+" × "+(x.bw?"cedimento":x.lo+"-"+x.hi+" · "+(x.fail?"cedimento":"margine "+x.rir))}
@@ -447,7 +464,8 @@ var cw=curWeekRaw(), vw=cw, vd=(today().getDay()+6)%7, dayKey=iso(today());
 function inPlan(w){return w>=1&&w<=WEEKS}
 function wMin(){return Math.min(1,cw)} function wMax(){return Math.max(WEEKS,cw)}
 function goToday(){cw=curWeekRaw();vw=cw;vd=(today().getDay()+6)%7;dayKey=iso(today());openEx=null;openSet=false;pickId=null}
-var openEx=null, openSet=false, hit=null, prev={}, pickId=null, lastSetId=null;
+var openEx=null, openSet=false, hit=null, prev={}, pickId=null, lastSetId=null, flashId=null;
+function focusCurrent(){var el=document.querySelector(".sub.now")||document.querySelector(".exhead[aria-expanded=true]");if(!el)return;var r=el.getBoundingClientRect();if(r.top<80||r.top>innerHeight*0.4)window.scrollBy(0,r.top-90)}
 function mixColor(i){var p=Math.round(i/(WEEKS-1)*100);return "color-mix(in oklab,var(--larch) "+(100-p)+"%,var(--ice))"}
 
 /* ---------- render ---------- */
@@ -498,8 +516,8 @@ function session(){
     o+='</div>'});
   o+='<div class="pad" style="border-top:1px solid var(--line);display:flex;flex-direction:column"><button class="link" data-act="manual">'+(e.manual?"Togli il segno di seduta fatta":"Segna tutta la seduta come fatta")+'</button></div></section>';
   return o}
-function fields(x,sg){return x.run?"":'<div class="steps"'+(x.bw?' style="grid-template-columns:1fr"':'')+'>'+(x.bw?"":stepper("Kg","kg",x.id,sg.kg,1))+stepper("Reps ultima serie","reps",x.id,sg.reps,1)+'</div>'}
-function oneBody(s,x,i){var sg=suggest(vw,s,x),o='<div class="exbody"><span class="small muted">'+h(x.cue)+'</span><div class="hint'+(sg.up?" up":"")+'">'+h(sg.hint)+'</div>'+fields(x,sg);
+function fields(x,sg){return x.run?"":'<div class="steps"'+(x.bw?' style="grid-template-columns:1fr"':'')+'>'+(x.bw?"":stepper("Kg","kg",x.id,sg.kg,1))+stepper("Reps di questa serie","reps",x.id,sg.reps,1)+'</div>'}
+function oneBody(s,x,i){var sg=suggest(vw,s,x),o='<div class="exbody"><span class="small muted">'+h(x.cue)+'</span><div class="hint'+(sg.up?" up":"")+'">'+h(sg.hint)+(sg.goal?'<br><b>'+h(sg.goal)+'</b>':'')+'</div>'+fields(x,sg);
   if(!i.done)o+='<button class="big" data-act="setdone" data-id="'+x.id+'">'+(x.run?'Sprint ':'Serie ')+(i.n+1)+' di '+i.t+(x.run?' fatto':' fatta')+'</button><div class="next">Poi '+restTxt(x.rest)+' di recupero, parte da solo</div>';
   else o+='<button class="big okk" data-act="openex" data-id="'+x.id+'">Esercizio chiuso</button>';
   if(i.n>0)o+='<button class="link" data-act="setundo" data-id="'+x.id+'">Annulla l\'ultima serie</button>';
@@ -508,9 +526,10 @@ function ssBody(s,b,I){var cur=I.cur,o='<div class="exbody">';
   if(!I.done){var r=cur.n+1,after=I.it.filter(function(i){return !i.done&&i!==cur&&i.n<r&&I.it.indexOf(i)>I.it.indexOf(cur)})[0];
     o+='<div class="ssbar"><b>Giro '+r+' di '+I.R+'</b><span>Senza pausa tra gli esercizi,<br>recupero solo a fine giro</span></div>';
     I.it.forEach(function(i,k){var L=String.fromCharCode(65+k);
-      if(i===cur){var sg=suggest(vw,s,i.x);o+='<div class="sub now"><div class="subhead"><span class="letter">'+L+'</span><b class="subname">'+h(i.x.name)+'</b><span class="chipnow">Ora</span></div><span class="small muted">'+h(i.x.cue)+'</span><div class="hint'+(sg.up?" up":"")+'">'+h(sg.hint)+'</div>'+fields(i.x,sg)+'</div>'}
+      if(i===cur){var sg=suggest(vw,s,i.x);o+='<div class="sub now'+(flashId===i.x.id?" flash":"")+'"><div class="subhead"><span class="letter">'+L+'</span><b class="subname">'+h(i.x.name)+'</b><span class="chipnow">Ora · '+(i.n+1)+'/'+i.t+'</span></div><span class="small muted">'+h(i.x.cue)+'</span><div class="hint'+(sg.up?" up":"")+'">'+h(sg.hint)+(sg.goal?'<br><b>'+h(sg.goal)+'</b>':'')+'</div>'+fields(i.x,sg)+
+        '<button class="big" data-act="setdone" data-id="'+i.x.id+'">Fatto: '+h(i.x.name)+'</button><div class="next">'+(after?'Poi subito '+h(after.x.name):'Poi '+restTxt(I.rest)+' di recupero, e si riparte da A')+'</div></div>'}
       else{var l=entry(vw,s).ex[i.x.id]||{};o+='<button class="sub'+(i.done?" ok":"")+'" data-act="pick" data-id="'+i.x.id+'"'+(i.done?" disabled":"")+'><span class="letter">'+L+'</span><span class="subname">'+h(i.x.name)+'</span><span class="subn">'+i.n+'/'+i.t+(l.sets&&!i.x.bw?' · '+fmt(l.kg||0)+' kg':'')+(i.done?' ✓':'')+'</span></button>'}});
-    o+='<button class="big" data-act="setdone" data-id="'+cur.x.id+'">Fatto: '+h(cur.x.name)+'</button><div class="next">'+(after?'Poi subito '+h(after.x.name):'Poi '+restTxt(I.rest)+' di recupero, parte da solo')+'</div>'}
+  }
   else o+='<button class="big okk" data-act="openex" data-id="'+b.id+'">'+(b.ss==="N"?"Circuito chiuso":"Superserie chiusa")+'</button>';
   var u=I.it.filter(function(i){return i.x.id===lastSetId&&i.n>0})[0]||I.it.filter(function(i){return i.n>0}).sort(function(a,c){return c.n-a.n})[0];
   if(u)o+='<button class="link" data-act="setundo" data-id="'+u.x.id+'">Annulla l\'ultima serie di '+h(u.x.name)+'</button>';
@@ -601,7 +620,7 @@ function render(){
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   v.querySelectorAll("[data-bar]").forEach(function(el){var k=el.dataset.bar,val=+el.dataset.val,p=prev[k]||0;
     animBar(el,p,val);prev[k]=val});
-  hit=null}
+  hit=null;flashId=null}
 var RM=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var EASE={duration:1100,easing:"cubic-bezier(.22,1,.36,1)"};
 function animBar(el,p,v){
@@ -624,7 +643,7 @@ function startRest(sec,label){ if(!sec){stopRest();return}
   if(!RM&&typeof rb.animate==="function")rest.anim=rb.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:sec*1000,easing:"linear"});
   clearInterval(restInt);restInt=setInterval(tick,250);tick()}
 function tick(){ if(!rest)return; var left=Math.ceil((rest.end-Date.now())/1000), el=document.getElementById("rest");
-  if(left<=0){ if(!rest.rang){rest.rang=true;beep();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){} el.classList.add("end")}
+  if(left<=0){ if(!rest.rang){rest.rang=true;if(tab==="oggi")focusCurrent();beep();try{navigator.vibrate&&navigator.vibrate([120,80,120])}catch(e){} el.classList.add("end")}
     document.getElementById("restlab").textContent="Via. "+rest.label; document.getElementById("restnum").textContent="0:00";
     if(left<-20)stopRest(); return }
   document.getElementById("restlab").textContent="Recupero · tocca per saltare";
@@ -683,21 +702,23 @@ var ACT={
   bump:function(d){ if(d.f==="weight"||d.f==="waist"){var inp=document.getElementById("in-"+d.f+"-"+d.id),v=(num(inp.value)||0)+ +d.d;inp.value=Math.max(0,Math.round(v*10)/10);return}
     var l=logFor(d.id);l[d.f]=Math.max(0,Math.round(((l[d.f]||0)+ +d.d)*100)/100);commit()},
   setdone:function(d){wake();withDoneCheck(function(){var s=curS(),x=findEx(d.id),bl=blockOf(s,x),before=bInfo(vw,s,bl,true).rounds,l=logFor(d.id),t=tSets(vw,x);
-    if(l.sets<t)l.sets++;lastSetId=x.id;pickId=null;openSet=true;
+    if(l.sets<t){l.sets++;l.hist=(l.hist||[]).slice(0,l.sets-1).concat([[l.kg||0,l.reps||0]])}lastSetId=x.id;pickId=null;openSet=true;
     var I=bInfo(vw,s,bl,true);
     if(!I.done){openEx=bl.id;
       if(bl.items.length===1)startRest(x.rest,(x.run?"Sprint ":"Serie ")+(l.sets+1)+" di "+t);
       else if(I.rounds>before)startRest(I.rest,"Giro "+(I.rounds+1)+": "+I.cur.x.name);
-      else showGo(I.cur.x.name)}
+      else showGo(I.cur.x.name);
+      if(bl.items.length>1)flashId=I.cur.x.id}
     else{var nb=blocksOf(s).filter(function(b){return !bInfo(vw,s,b,true).done})[0];openEx=nb?nb.id:"";
       if(nb)startRest(bl.items.length>1?I.rest:x.rest,nb.items[0].name);else stopRest()}
     commitW();
+    if(!I.done)focusCurrent();
     if(I.done&&openEx){var hd=document.querySelector('.exhead[data-id="'+openEx+'"]');if(hd){hd.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"});window.scrollBy(0,-70)}}})},
-  pick:function(d){pickId=d.id;render()},
+  pick:function(d){pickId=d.id;flashId=d.id;render();focusCurrent()},
   sprint:function(d){wake();withDoneCheck(function(){var e=entry(vw,curS(),true),l=e.ex[d.id]||(e.ex[d.id]={sets:0});l.sets=l.sets?0:1;hit="spr";
     if(l.sets){var s=curS(),nb=blocksOf(s).filter(function(b){return !bInfo(vw,s,b,true).done})[0];openSet=true;openEx=nb?nb.id:""}
     commitW()})},
-  setundo:function(d){var l=logFor(d.id);l.sets=Math.max(0,(l.sets||0)-1);lastSetId=null;pickId=null;stopRest();commit()},
+  setundo:function(d){var l=logFor(d.id);l.sets=Math.max(0,(l.sets||0)-1);if(l.hist)l.hist=l.hist.slice(0,l.sets);lastSetId=null;pickId=null;stopRest();commit()},
   manual:function(){withDoneCheck(function(){var e=entry(vw,curS(),true);e.manual=e.manual?0:1;commitW()})},
   reststop:function(){stopRest()},
   startnow:function(){S.start=iso(monday(today()));S.from=iso(today());goToday();commit()},
