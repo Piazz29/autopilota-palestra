@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Autopilota</title>
+<title>Autopilot</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="icon" href="/icon-512.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Autopilota">
+<meta name="apple-mobile-web-app-title" content="Autopilot">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ECEFF2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E151C" media="(prefers-color-scheme: dark)">
@@ -913,7 +913,7 @@ function evs(dk){var d=parse(dk),D=DY(),W=hm(D.set.wake),G=hm(D.set.gym),p=D.pla
   add(W+300,120,"Blocco 2 · "+(p.b2||"Clienti e consegne"),"Telefono in un'altra stanza. 50 minuti di lavoro, 10 di pausa.",5);
   add(W+450,60,"Blocco 3 · "+(p.b3||"Vendita"),"Un lead, una demo o un messaggio.",5);
   add(G,90,g?"Palestra · "+P[g.s].name:"Camminata 30-40 minuti",g?P[g.s].focus:"Giorno di riposo dai pesi.",30);
-  add(G+150,10,"Pianifica domani","Apri Autopilota e scrivi i 3 blocchi di domani.",0);
+  add(G+150,10,"Pianifica domani","Apri Autopilot e scrivi i 3 blocchi di domani.",0);
   add(W+885,15,"Telefono in cucina, a letto","Sveglia domani alle "+tt(W)+".",0);
   return out}
 function findId(x,depth){depth=depth||0;if(typeof x==="string"){try{x=JSON.parse(x)}catch(e){return null}}

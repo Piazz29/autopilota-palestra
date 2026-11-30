@@ -1,4 +1,4 @@
-# Autopilota
+# Autopilot
 
 Web app da telefono per la giornata e l'allenamento: routine del mattino, 3 blocchi di lavoro, piano del giorno dopo, scheda di allenamento autunno-inverno, timer e progressi.
 
