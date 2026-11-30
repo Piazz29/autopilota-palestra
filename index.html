@@ -17,7 +17,7 @@
 <style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one thumb-reach column. Top = where you are in the 13 weeks, middle = what to do now, bottom = fixed tabs. */
 :root{
@@ -284,9 +284,89 @@ button.sub{flex-direction:row;align-items:center;gap:10px;min-height:50px}
 .wk div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .wk i{display:block;width:100%;max-width:30px;height:64px;border-radius:6px;background:var(--line);overflow:hidden;position:relative}
 .wk i u{position:absolute;inset:0;background:var(--muted);transform-origin:bottom center;transform:scaleY(0)}
-.wk .won i u{background:var(--done)}.wk s{text-decoration:none;font-size:11px;color:var(--muted);font-weight:600}.wk .now s{color:var(--larch)}
+.wk .won i u{background:var(--done)}.wk s{text-decoration:none;font-size:11px;color:var(--muted);font-weight:600}.wk .tdy s{color:var(--larch)}.wk .tdy b{color:var(--larch)}
 .wk b{font-size:11px;font-variant-numeric:tabular-nums;min-height:14px}
 @media (hover:hover){.item:hover{background:var(--surface2)}}
+
+/* ===== Giornata: identità propria ===== */
+:root[data-view="giornata"]{--bg:#F3F2F8;--surface:#FFFFFF;--surface2:#F6F5FB;--ink:#1D1B3A;--muted:#6E6A8A;--line:#E3E1EE;--larch:#5B4BDB;--done:#12A386;--on-accent:#fff;--shadow:none;--display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;--hdot:#fff;color-scheme:light}
+@media (prefers-color-scheme: dark){:root[data-view="giornata"]:not([data-theme="light"]){--bg:#11122A;--surface:#1B1C3C;--surface2:#222347;--ink:#ECEAFB;--muted:#9C99C2;--line:#2D2E55;--larch:#8E7CF0;--done:#2BC79F;--on-accent:#fff;--hdot:#1B1C3C;color-scheme:dark}}
+:root[data-view="giornata"][data-night]{--bg:#11122A;--surface:#1B1C3C;--surface2:#222347;--ink:#ECEAFB;--muted:#9C99C2;--line:#2D2E55;--larch:#8E7CF0;--done:#2BC79F;--on-accent:#fff;--hdot:#1B1C3C;color-scheme:dark}
+[data-view="giornata"] h1,[data-view="giornata"] h2{font-family:var(--display);text-transform:none;letter-spacing:-.015em;font-weight:800}
+[data-view="giornata"] .card{border-radius:22px}
+[data-view="giornata"] .cardhead{padding:16px 16px 8px}
+[data-view="giornata"] .cardhead h2{font-size:22px}
+[data-view="giornata"] .big{border-radius:14px}
+[data-view="giornata"] .wrap{gap:16px}
+[data-view="giornata"] details summary{padding:14px 16px}
+[data-view="giornata"] .plan label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;color:var(--ink)}
+[data-view="giornata"] .plan label .tin{font-weight:400}
+.hero{border-radius:28px;padding:20px 18px 14px;display:flex;flex-direction:column;gap:4px;color:#1D1B3A;overflow:hidden}
+.hero.ph-dawn{background:linear-gradient(165deg,#FFD9BC 0%,#F9B7C4 55%,#C3B2F3 100%)}
+.hero.ph-morning{background:linear-gradient(170deg,#D3EAFF 0%,#EEF5FF 55%,#FFEFD0 100%)}
+.hero.ph-afternoon{background:linear-gradient(170deg,#C5E2FF 0%,#FFE7BB 100%)}
+.hero.ph-dusk{background:linear-gradient(170deg,#FFB38A 0%,#C77FD3 55%,#4B3F99 100%);color:#fff;--hdot:#3B347F}
+.hero.ph-night{background:linear-gradient(170deg,#272B66 0%,#12132E 100%);color:#EDEBFA;--hdot:#1E2050}
+.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero h1{font-size:34px;line-height:1.02}
+.hdate{font-size:14px;opacity:.75}
+.hscore{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.hscore b{font-family:var(--display);font-size:36px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.hscore span{font-size:12.5px;opacity:.75}
+.arc{width:100%;max-width:560px;align-self:center;height:auto;display:block;overflow:visible}
+.arc-bg{fill:none;stroke:currentColor;stroke-opacity:.28;stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round}
+.arc-fg{fill:none;stroke:currentColor;stroke-opacity:.7;stroke-width:2.5;stroke-linecap:round}
+.sun .core{fill:#FFC93C}.sun .glow{fill:#FFC93C;opacity:.32}.sun .moon{fill:#F3F0FF}
+.arcl{font-size:10px;fill:currentColor;opacity:.65;font-family:var(--body)}
+.hchips{display:flex;flex-wrap:wrap;gap:6px}
+.hchips span{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.5)}
+.ph-dusk .hchips span,.ph-night .hchips span{background:rgba(255,255,255,.14)}
+.now{--c:#5B4BDB;position:relative;border-radius:24px;padding:16px 16px 16px 22px;background:color-mix(in srgb,var(--c) 10%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 32%,transparent);display:flex;flex-direction:column;gap:9px}
+.now::before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:5px;border-radius:0 4px 4px 0;background:var(--c)}
+.now.calm{background:var(--surface);border-color:var(--line)}
+.nhead{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:var(--c)}
+.nico{flex:none;width:30px;height:30px;border-radius:10px;background:var(--c);display:grid;place-items:center}
+.nico svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nleft{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px}
+.now h2{font-size:31px;line-height:1.04}
+.ntask{margin:0;font-size:18px;font-weight:600;line-height:1.3}
+.nsub{margin:0;font-size:13.5px;color:var(--muted)}
+.now .big{background:var(--c);color:#fff}
+.now .big.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.now .fbox{background:var(--surface);border-radius:16px}
+.now .fbox .num{font-family:var(--display);font-weight:800}
+.now .tbar u{background:var(--c)}
+.now .link{color:var(--muted)}
+.steps5{display:flex;gap:5px}
+.steps5 i{flex:1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.steps5 i.f{background:var(--c)}.steps5 i.n{background:color-mix(in srgb,var(--c) 50%,transparent)}
+.tlw{display:flex;flex-direction:column;gap:10px}
+.gh{font-size:24px;padding:4px 4px 0}
+.tline{position:relative;display:flex;flex-direction:column;gap:6px}
+.tline::before{content:"";position:absolute;left:86px;top:22px;bottom:22px;width:2px;background:var(--line);border-radius:1px}
+.tl{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:4px;border-radius:18px}
+.tlt{flex:none;width:50px;font-family:var(--display);font-weight:700;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.cap{flex:none;width:46px;border-radius:23px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,var(--bg));border:2px solid color-mix(in srgb,var(--c) 45%,transparent);position:relative;z-index:1;transition:background .25s}
+.cap svg{width:20px;height:20px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tl.done .cap{background:var(--c);border-color:var(--c)}.tl.done .cap svg{stroke:#fff}
+.tlb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tlb b{font-weight:700;font-size:15.5px}
+.tlb em{font-style:normal;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tl.done .tlb b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.tlk{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.tlk svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tl.done .tlk{background:var(--c);border-color:var(--c)}
+.tl.cur{background:var(--surface);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 45%,transparent)}
+.tl.cur .tlt{color:var(--c)}
+.tl.just .cap,.tl.just .tlk,.pill.just{animation:pop .3s}
+.hint0{opacity:.75}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 8px 120px}
+.pill{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 40%,transparent);background:var(--surface);color:var(--ink)}
+.pill.on{background:var(--c);border-color:var(--c);color:#fff}
+@media (hover:hover){.tl[data-act]:hover{background:var(--surface)}.pill:hover{border-color:var(--c)}}
+@media (max-width:420px){.hero h1{font-size:30px}}
+.wide .hero{padding:26px 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);grid-template-rows:1fr auto;column-gap:32px;row-gap:14px;align-items:start}.wide .hero h1{font-size:46px}.wide .htop{grid-column:1}.wide .hchips{grid-column:1;align-self:end}.wide .arc{grid-column:2;grid-row:1 / span 2;align-self:center;max-width:500px}
+.wide .dgrid{margin-top:2px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -700,50 +780,12 @@ function curSlot(d,now){var sl=slots(d),D=DY(),W=hm(D.set.wake),c=null;
   if(now<W||now>=W+900)return {k:"sleep",at:W};
   for(var i=0;i<sl.length;i++){if(sl[i].at<=now&&sl[i].at<W+900)c={s:sl[i],next:sl[i+1]||null}}
   return c}
-function nowCard(d){var dk=iso(d),D=DY(),now=nowMin(),c=curSlot(d,now),f=D.focus&&D.focus.dk===dk?D.focus:null,o;
-  if(c.k==="sleep"){var night=now>=hm(D.set.wake)+900||now<hm(D.set.wake)-60;
-    return '<section class="nowcard calm"><span class="eyebrow">Adesso</span><h2>'+(night?"Notte":"Quasi ora")+'</h2><span class="muted">'+(night?"Telefono in cucina e a letto. Sveglia alle "+h(D.set.wake)+".":"Sveglia alle "+h(D.set.wake)+". Il telefono resta dov'è.")+'</span></section>'}
-  var s=c.s,nx=c.next,done=s.id==="r"?isDone(d,"r"):isDone(d,s.id),past=now>=s.end;
-  if(done||(past&&s.k!=="block"&&s.k!=="rout")){
-    o='<section class="nowcard calm"><span class="eyebrow">Adesso</span><h2>'+(done?h(s.title)+' ✓':'Tempo libero')+'</h2>';
-    o+='<span class="muted">'+(nx?'Prossimo: '+h(nx.title)+(nx.task?' · '+h(nx.task):'')+' alle '+tt(nx.at)+'.':'Giornata chiusa.')+'</span>';
-    if(!done&&s.k!=="block")o+='<button class="big ghost" data-act="dtick" data-id="'+s.id+'">Segna fatto: '+h(s.title)+'</button>';
-    return o+'</section>'}
-  o='<section class="nowcard"><span class="eyebrow">Adesso · fino alle '+tt(s.end)+'</span><h2>'+h(s.title)+'</h2>';
-  if(s.k==="rout"){var dn=D.done[dk]||{},left=ROUT.filter(function(r){return !dn[r[0]]}),r=left[0];
-    o+='<span class="task">'+h(r[1])+'</span><span class="small muted">'+h(r[2])+'</span><button class="big" data-act="dtick" data-id="'+r[0]+'">Fatto · '+(ROUT.length-left.length+1)+' di '+ROUT.length+'</button>';
-    return o+'</section>'}
-  if(s.k==="block"){
-    if(!s.task)o+='<label class="plan" style="padding:0"><span class="small muted">Cosa fai in questo blocco? Una cosa sola.</span><input class="tin" data-in="dplan" data-now="1" data-k="'+dk+'" data-b="'+s.id+'" placeholder="'+h(s.hint)+'" enterkeyhint="done"></label>';
-    else o+='<span class="task">'+h(s.task)+'</span>';
-    o+='<span class="small muted">Telefono in un\'altra stanza.</span>'+focusBox(f);
-    o+='<button class="big okk" data-act="dtick" data-id="'+s.id+'">'+h(s.title)+' fatto</button>';
-    return o+'</section>'}
-  if(s.k==="gym"){if(s.sub)o+='<span class="task">'+h(s.sub)+'</span>';
-    if(s.g&&s.g.live)o+='<button class="big" data-act="dgym">Apri l\'allenamento</button><span class="small muted">Si spunta da solo quando chiudi la seduta.</span>';
-    else o+='<button class="big" data-act="dtick" data-id="gym">Fatto</button>';
-    return o+'</section>'}
-  if(s.k==="plan"){o+='<span class="muted">'+h(s.sub)+'</span><button class="big" data-act="dgoplan">Pianifica domani</button>';return o+'</section>'}
-  if(s.k==="rev"){o+='<span class="muted">'+h(s.sub)+'</span><button class="big" data-act="dgogoal">Aggiorna i numeri</button>';return o+'</section>'}
-  o+='<span class="muted">'+h(s.sub||"")+'</span><button class="big" data-act="dtick" data-id="'+s.id+'">Fatto</button>';
-  return o+'</section>'}
 function focusBox(f){
   if(!f)return '<div class="rowbtn"><button class="big ghost" data-act="dfocus" data-len="50" data-kind="focus">Avvia 50 minuti</button></div>';
   var left=focusLeft(),end=left<=0,lab=f.kind==="focus"?"Focus":"Pausa";
   if(end)return '<div class="fbox"><b>'+(f.kind==="focus"?"50 minuti fatti. Ora 10 di pausa, lontano dallo schermo.":"Pausa finita. Si riparte.")+'</b><div class="rowbtn">'+(f.kind==="focus"?'<button class="big" data-act="dfocus" data-len="10" data-kind="pausa">Pausa 10 minuti</button>':'<button class="big" data-act="dfocus" data-len="50" data-kind="focus">Altri 50 minuti</button>')+'<button class="big ghost" data-act="dfstop">Chiudi</button></div></div>';
   return '<div class="fbox"><div class="trow"><span class="num" id="df-num">'+clock(Math.max(0,left))+'</span><span class="small muted">'+lab+' · '+f.len+' min</span><button class="link" data-act="dfstop">Ferma</button></div><div class="tbar"><u id="df-bar" style="width:'+Math.min(100,(1-left/(f.len*60000))*100)+'%"></u></div></div>'}
 
-function rowItem(d,s,cur){var done=isDone(d,s.id),c="item"+(done?" full":"")+(cur?" cur":"")+(hit==="d:"+s.id?" just":""),sub=s.k==="block"?(s.task?h(s.task):'<span style="opacity:.7">'+h(s.hint)+'</span>'):h(s.sub||"");
-  var act=s.k==="gym"&&s.g&&s.g.live?'data-act="dgym"':s.k==="plan"?'data-act="dgoplan"':s.k==="rev"?'data-act="dgogoal"':'data-act="dtick" data-id="'+s.id+'"';
-  return '<button class="'+c+'" '+act+'><span class="at">'+tt(s.at)+'</span><span><b>'+h(s.title)+'</b><em>'+sub+'</em></span><span class="tick">✓</span></button>'}
-function dayList(d){var dk=iso(d),D=DY(),now=nowMin(),c=curSlot(d,now),cid=c&&c.s?c.s.id:null,sl=slots(d),dn=D.done[dk]||{},o='<section class="card"><div class="cardhead"><h2>La giornata</h2><span class="small muted">tocca per spuntare</span></div>';
-  sl.forEach(function(s){
-    if(s.k==="rout"){var n=ROUT.filter(function(r){return dn[r[0]]}).length;
-      o+='<div class="item'+(n===ROUT.length?" full":"")+(cid==="r"?" cur":"")+'" style="cursor:default"><span class="at">'+tt(s.at)+'</span><span><b>'+h(s.title)+'</b><em>'+n+' di '+ROUT.length+'</em></span><span class="tick">✓</span></div><div class="subitems">';
-      ROUT.forEach(function(r){o+='<button class="item'+(dn[r[0]]?" full":"")+(hit==="d:"+r[0]?" just":"")+'" data-act="dtick" data-id="'+r[0]+'"><span class="tick">✓</span><span><b>'+h(r[0]==="up"?r[1]+" alle "+D.set.wake:r[1])+'</b></span></button>'});
-      o+='</div>';return}
-    o+=rowItem(d,s,cid===s.id)});
-  return o+'</section>'}
 function calLine(p,dk){var st=p.cal||{};
   if(calBusy[dk])return '<div class="calst">Metto il piano nel calendario…</div>';
   if(st.err)return '<div class="calst err">'+h(st.err)+'</div>';
@@ -776,18 +818,81 @@ function inboxCard(){var L=inboxOpen(),T=inboxTarget(),o='<section class="card" 
   return o+'</section>'}
 function weekCard(){var t=today(),m=monday(t),o='<section class="card"><div class="cardhead"><h2>Settimana</h2><span class="small muted">vinta = 80%</span></div><div class="wk">';
   for(var i=0;i<7;i++){var d=addDays(m,i),fut=diff(d,t)>0,sc=fut?null:score(d),won=sc&&sc.p>=.8;
-    o+='<div class="'+(diff(d,t)===0?"now ":"")+(won?"won":"")+'"><i><u data-bar="wk'+i+'" data-val="'+(sc?sc.p:0)+'"></u></i><s>'+DN[i]+'</s><b>'+(sc?Math.round(sc.p*100)+"%":"")+'</b></div>'}
+    o+='<div class="'+(diff(d,t)===0?"tdy ":"")+(won?"won":"")+'"><i><u data-bar="wk'+i+'" data-val="'+(sc?sc.p:0)+'"></u></i><s>'+DN[i]+'</s><b>'+(sc?Math.round(sc.p*100)+"%":"")+'</b></div>'}
   return o+'</div></section>'}
-function headBlock(d){var dk=iso(d),sc=score(d),st=dStreak(),C=201.06,ln=longDate(d);
-  var o='<div class="head"><div><span class="eyebrow">Giornata</span><h1>'+h(ln.charAt(0).toUpperCase()+ln.slice(1))+'</h1><div class="chips">'+(st>0?'<span class="chip good">'+st+(st===1?' giorno':' giorni')+' di fila</span>':'<span class="chip">Giornata vinta: 80% spuntato</span>')+tesiChip(dk)+'</div></div>';
-  return o+'<div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32" stroke-dasharray="'+C+'" data-ring="'+C+'" data-bar="dring" data-val="'+sc.p+'"/></svg><b><em>'+sc.n+'<span>/'+sc.t+'</span></em></b></div></div>'}
 function orariCard(){var D=DY();return '<section class="card"><details><summary>Orari</summary><div class="set"><label for="set-wake">Sveglia</label><input id="set-wake" type="time" value="'+h(D.set.wake)+'" data-in="dwake"></div><div class="set"><label for="set-gym">Palestra</label><input id="set-gym" type="time" value="'+h(D.set.gym)+'" data-in="dgym"></div><div class="rule"><span class="small muted">I blocchi si spostano con la sveglia: Blocco 1 un\'ora dopo, Blocco 2 dopo pranzo, Blocco 3 nel pomeriggio.</span></div></details></section>'}
+var SM={r:{c:"#F2994A",i:"sun"},b1:{c:"#5B4BDB",i:"target"},nosoc:{c:"#D9A20B",i:"bowl"},b2:{c:"#2F80ED",i:"brief"},b3:{c:"#12A386",i:"send"},rev:{c:"#9B51E0",i:"chart"},gym:{c:"#EB5757",i:"dumb"},plan:{c:"#8E7CF0",i:"pen"},phone:{c:"#4A4F8C",i:"moon"}};
+var ICO={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
+  bowl:'<path d="M4 11h16a8 8 0 0 1-16 0zM8 7.5c0-1 1-1 1-2.5M12 7.5c0-1 1-1 1-2.5M16 7.5c0-1 1-1 1-2.5"/>',
+  brief:'<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',send:'<path d="M4 12 20 4l-6 16-3-7z"/>',chart:'<path d="M5 19v-8M12 19V5M19 19v-7"/>',
+  dumb:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',pen:'<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>',moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
+function ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||"")+'</svg>'}
+function sm(id){return SM[id]||SM.r}
+function minsTxt(m){m=Math.max(0,Math.round(m));if(m<60)return m+(m===1?" minuto":" minuti");var hh=Math.floor(m/60),r=m%60;return hh+(hh===1?" ora":" ore")+(r?" e "+r+" min":"")}
+function phase(now){var D=DY(),W=hm(D.set.wake),G=hm(D.set.gym);
+  if(now<W-90||now>=G+120)return "night"; if(now<W+90)return "dawn"; if(now<W+240)return "morning"; if(now<G-60)return "afternoon"; return "dusk"}
+function greet(ph){return ph==="night"?"Buonanotte, Julian":ph==="dawn"||ph==="morning"?"Buongiorno, Julian":ph==="afternoon"?"Buon pomeriggio, Julian":"Buonasera, Julian"}
+var sunDone=false;
+function hero(d){var dk=iso(d),D=DY(),W=hm(D.set.wake),now=nowMin(),ph=phase(now),sc=score(d),st=dStreak(),sl=slots(d),ln=longDate(d),span=900;
+  var f=Math.max(0,Math.min(1,(now-W)/span));if(now<W-90)f=0;
+  function pt(fr){var a=Math.PI*(1-fr);return [170+150*Math.cos(a),108-86*Math.sin(a)]}
+  var sp=pt(f),o='<section class="hero ph-'+ph+'"><div class="htop"><div><h1>'+greet(ph)+'</h1><span class="hdate">'+h(ln.charAt(0).toUpperCase()+ln.slice(1))+'</span></div>';
+  o+='<div class="hscore"><b>'+Math.round(sc.p*100)+'%</b><span>'+sc.n+' di '+sc.t+'</span></div></div>';
+  o+='<svg class="arc" viewBox="0 0 340 124" role="img" aria-label="La tua giornata dalle '+tt(W)+' a mezzanotte, ora sei al '+Math.round(f*100)+'%"><path class="arc-bg" d="M20 108 A150 86 0 0 1 320 108"/>';
+  if(f>0){var steps=40,pd="M20 108";for(var i=1;i<=steps;i++){var q=pt(f*i/steps);pd+=" L"+q[0].toFixed(1)+" "+q[1].toFixed(1)}o+='<path class="arc-fg" d="'+pd+'"/>'}
+  sl.forEach(function(s){var q=pt(Math.max(0,Math.min(1,(s.at-W)/span))),dn=isDone(d,s.id);o+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5" fill="'+(dn?sm(s.id).c:"var(--hdot)")+'" stroke="'+sm(s.id).c+'" stroke-width="2"/>'});
+  o+='<g class="sun" data-f="'+f.toFixed(3)+'" data-x="'+sp[0].toFixed(1)+'" data-y="'+sp[1].toFixed(1)+'" style="transform:translate('+sp[0].toFixed(1)+'px,'+sp[1].toFixed(1)+'px)">'+(ph==="night"?'<circle r="9" class="moon"/>':'<circle r="15" class="glow"/><circle r="9" class="core"/>')+'</g>';
+  o+='<text x="20" y="122" class="arcl">'+tt(W)+'</text><text x="320" y="122" text-anchor="end" class="arcl">'+tt(W+span)+'</text></svg>';
+  o+='<div class="hchips">'+(st>0?'<span>'+st+(st===1?' giorno vinto':' giorni vinti')+' di fila</span>':'<span>Vinci la giornata spuntando l\'80%</span>')+tesiChip(dk).replace(/<span class="chip( good)?">/,'<span>')+'</div></section>';
+  return o}
+function nowCard(d){var dk=iso(d),D=DY(),now=nowMin(),c=curSlot(d,now),f=D.focus&&D.focus.dk===dk?D.focus:null,o;
+  if(c.k==="sleep"){var night=now>=hm(D.set.wake)+900||now<hm(D.set.wake)-60;
+    return '<section class="now" style="--c:'+SM.phone.c+'"><div class="nhead"><span class="nico">'+ico(night?"moon":"sun")+'</span><span>Adesso</span></div><h2>'+(night?"Notte":"Quasi ora")+'</h2><p class="nsub">'+(night?"Telefono in cucina e a letto. Sveglia alle "+h(D.set.wake)+".":"Sveglia alle "+h(D.set.wake)+". Il telefono resta dov'è.")+'</p></section>'}
+  var s=c.s,nx=c.next,M=sm(s.id),done=isDone(d,s.id),past=now>=s.end;
+  if(done||(past&&s.k!=="block"&&s.k!=="rout")){var N=nx?sm(nx.id):M;
+    o='<section class="now calm" style="--c:'+(done&&nx?N.c:M.c)+'"><div class="nhead"><span class="nico">'+ico(nx?N.i:"moon")+'</span><span>'+(done?h(s.title)+' fatto':'Tempo libero')+'</span></div>';
+    o+='<h2>'+(nx?h(nx.title):'Giornata chiusa')+'</h2><p class="nsub">'+(nx?(nx.task?h(nx.task)+'. ':'')+'Alle '+tt(nx.at)+', tra '+minsTxt(nx.at-now)+'.':'Bel lavoro.')+'</p>';
+    if(!done&&s.k!=="block")o+='<button class="big ghost" data-act="dtick" data-id="'+s.id+'">Segna fatto: '+h(s.title)+'</button>';
+    return o+'</section>'}
+  o='<section class="now" style="--c:'+M.c+'"><div class="nhead"><span class="nico">'+ico(M.i)+'</span><span>Adesso</span><span class="nleft">'+(past?'oltre l\'orario':'ancora '+minsTxt(s.end-now))+'</span></div><h2>'+h(s.title)+'</h2>';
+  if(s.k==="rout"){var dn=D.done[dk]||{},left=ROUT.filter(function(r){return !dn[r[0]]}),r=left[0],k=ROUT.length-left.length;
+    o+='<div class="steps5">';ROUT.forEach(function(x,i){o+='<i class="'+(dn[x[0]]?"f":"")+(x===r?" n":"")+'"></i>'});o+='</div>';
+    o+='<p class="ntask">'+h(r[0]==="up"?r[1]+" alle "+D.set.wake:r[1])+'</p><p class="nsub">'+h(r[2])+'</p><button class="big" data-act="dtick" data-id="'+r[0]+'">Fatto, passo '+(k+1)+' di '+ROUT.length+'</button>';
+    return o+'</section>'}
+  if(s.k==="block"){
+    if(!s.task)o+='<label class="plan" style="padding:0"><span class="nsub">Cosa fai in questo blocco? Una cosa sola.</span><input class="tin" data-in="dplan" data-now="1" data-k="'+dk+'" data-b="'+s.id+'" placeholder="'+h(s.hint)+'" enterkeyhint="done"></label>';
+    else o+='<p class="ntask">'+h(s.task)+'</p>';
+    o+='<p class="nsub">Telefono in un\'altra stanza.</p>'+focusBox(f);
+    o+='<button class="big" data-act="dtick" data-id="'+s.id+'">'+h(s.title)+' fatto</button>';
+    return o+'</section>'}
+  if(s.k==="gym"){if(s.sub)o+='<p class="ntask">'+h(s.sub)+'</p>';
+    if(s.g&&s.g.live)o+='<button class="big" data-act="dgym">Apri l\'allenamento</button><p class="nsub">Si spunta da solo quando chiudi la seduta.</p>';
+    else o+='<button class="big" data-act="dtick" data-id="gym">Fatto</button>';
+    return o+'</section>'}
+  if(s.k==="plan"){o+='<p class="nsub">'+h(s.sub)+'</p><button class="big" data-act="dgoplan">Pianifica domani</button>';return o+'</section>'}
+  if(s.k==="rev"){o+='<p class="nsub">'+h(s.sub)+'</p><button class="big" data-act="dgogoal">Aggiorna i numeri</button>';return o+'</section>'}
+  o+='<p class="nsub">'+h(s.sub||"")+'</p><button class="big" data-act="dtick" data-id="'+s.id+'">Fatto</button>';
+  return o+'</section>'}
+function dayList(d){var dk=iso(d),D=DY(),now=nowMin(),c=curSlot(d,now),cid=c&&c.s?c.s.id:null,sl=slots(d),dn=D.done[dk]||{},o='<section class="tlw"><h2 class="gh">La giornata</h2><div class="tline">';
+  sl.forEach(function(s){var M=sm(s.id),dur=s.end-s.at,H=Math.max(44,Math.min(96,Math.round(dur*.5))),done=isDone(d,s.id),cur=cid===s.id;
+    var act=s.k==="rout"?'':s.k==="gym"&&s.g&&s.g.live?'data-act="dgym"':s.k==="plan"?'data-act="dgoplan"':s.k==="rev"?'data-act="dgogoal"':'data-act="dtick" data-id="'+s.id+'"';
+    var sub=s.k==="block"?(s.task?h(s.task):'<span class="hint0">'+h(s.hint)+'</span>'):s.k==="rout"?(ROUT.filter(function(r){return dn[r[0]]}).length+' di '+ROUT.length):h(s.sub||"");
+    var tag=s.k==="rout"?"div":"button";
+    o+='<'+tag+' class="tl'+(done?" done":"")+(cur?" cur":"")+(hit==="d:"+s.id?" just":"")+'" style="--c:'+M.c+'" '+act+'><span class="tlt">'+tt(s.at)+'</span><span class="cap" style="height:'+H+'px">'+ico(M.i)+'</span><span class="tlb"><b>'+h(s.title)+'</b><em>'+sub+'</em></span><span class="tlk">'+(done?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':'')+'</span></'+tag+'>';
+    if(s.k==="rout"){o+='<div class="pills" style="--c:'+M.c+'">';ROUT.forEach(function(r){var on=!!dn[r[0]];o+='<button class="pill'+(on?" on":"")+(hit==="d:"+r[0]?" just":"")+'" data-act="dtick" data-id="'+r[0]+'" aria-pressed="'+on+'">'+h(r[0]==="up"?r[1]+" alle "+D.set.wake:r[1])+'</button>'});o+='</div>'}
+  });
+  return o+'</div></section>'}
+function headBlock(d){return hero(d)}
 function viewGiornata(){var d=today(),dk=iso(d),D=DY(),now=nowMin(),W=hm(D.set.wake),p=D.plans[dk],
   oggi=!(p&&p.ok)&&now<W+420?planCard(d,"Piano di oggi","Ieri non l'hai fatto: scrivi adesso i 3 compiti, ci vuole un minuto."):"",
   dom=planCard(addDays(d,1),"Domani","Ogni sera, un compito per blocco. Domattina sai già cosa fare."),
   sync='<div class="sync" id="sync">'+syncText()+'</div>';
-  if(isWide())return '<div class="dgrid"><div class="dcol">'+headBlock(d)+nowCard(d)+dayList(d)+'</div><div class="dcol">'+oggi+dom+inboxCard()+'</div><div class="dcol">'+weekCard()+goalCard()+orariCard()+sync+'</div></div>';
-  return headBlock(d)+nowCard(d)+oggi+dayList(d)+dom+inboxCard()+weekCard()+goalCard()+orariCard()+sync}
+  if(isWide())return hero(d)+'<div class="dgrid"><div class="dcol">'+nowCard(d)+dayList(d)+'</div><div class="dcol">'+oggi+dom+inboxCard()+'</div><div class="dcol">'+weekCard()+goalCard()+orariCard()+sync+'</div></div>';
+  return hero(d)+nowCard(d)+oggi+dayList(d)+dom+inboxCard()+weekCard()+goalCard()+orariCard()+sync}
+function animSun(){if(sunDone||RM)return;var g=document.querySelector(".hero .sun");if(!g||typeof g.animate!=="function")return;sunDone=true;
+  var f=+g.dataset.f||0,k=[];for(var i=0;i<=16;i++){var a=Math.PI*(1-f*i/16);k.push({transform:"translate("+(170+150*Math.cos(a)).toFixed(1)+"px,"+(108-86*Math.sin(a)).toFixed(1)+"px)"})}
+  try{g.animate(k,{duration:1500,easing:"cubic-bezier(.22,1,.36,1)"})}catch(e){}}
 
 /* calendario */
 var mcpP=null, calBusy={}, openGoal=false, inbT=null, wasWide=null;
@@ -841,10 +946,11 @@ function readPlan(dk){var D=DY(),p=D.plans[dk]||(D.plans[dk]={});document.queryS
 function render(){
   cw=curWeekRaw();
   var v=document.getElementById("view");
-  wasWide=isWide();v.classList.toggle("wide",tab==="giornata"&&wasWide);v.innerHTML=tab==="giornata"?viewGiornata():tab==="progressi"?viewProgressi():tab==="piano"?viewPiano():viewOggi();
+  wasWide=isWide();v.classList.toggle("wide",tab==="giornata"&&wasWide);document.documentElement.setAttribute("data-view",tab);if(tab==="giornata"&&phase(nowMin())==="night")document.documentElement.setAttribute("data-night","");else document.documentElement.removeAttribute("data-night");v.innerHTML=tab==="giornata"?viewGiornata():tab==="progressi"?viewProgressi():tab==="piano"?viewPiano():viewOggi();
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   v.querySelectorAll("[data-bar]").forEach(function(el){var k=el.dataset.bar,val=+el.dataset.val,p=prev[k]||0;
     animBar(el,p,val);prev[k]=val});
+  if(tab==="giornata")animSun();
   hit=null;flashId=null}
 var RM=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 var EASE={duration:1100,easing:"cubic-bezier(.22,1,.36,1)"};
