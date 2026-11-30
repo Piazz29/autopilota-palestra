@@ -269,6 +269,24 @@ button.sub{flex-direction:row;align-items:center;gap:10px;min-height:50px}
 .gl .row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
 .gl .row b{font-variant-numeric:tabular-nums}
 .ready{color:var(--done);font-weight:700}
+.wrap.wide{max-width:1280px;padding-inline:24px}
+.dgrid{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:18px;align-items:start}
+.dcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+.addrow{display:flex;gap:8px}.addrow .big{width:auto;flex:none;padding:0 18px;font-size:22px}
+.seg{display:flex;align-items:center;gap:6px}.seg button{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.inb{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
+.inb>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.inbb{display:flex;gap:4px;flex:none}.inbb button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);font-weight:700;font-size:13px;text-align:center;color:var(--muted)}
+.inbb button:hover{border-color:var(--larch);color:var(--larch)}.inbb button.ok{color:var(--done)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:4px 14px 14px}
+.wk div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wk i{display:block;width:100%;max-width:30px;height:64px;border-radius:6px;background:var(--line);overflow:hidden;position:relative}
+.wk i u{position:absolute;inset:0;background:var(--muted);transform-origin:bottom center;transform:scaleY(0)}
+.wk .won i u{background:var(--done)}.wk s{text-decoration:none;font-size:11px;color:var(--muted);font-weight:600}.wk .now s{color:var(--larch)}
+.wk b{font-size:11px;font-variant-numeric:tabular-nums;min-height:14px}
+@media (hover:hover){.item:hover{background:var(--surface2)}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -735,7 +753,7 @@ function calLine(p,dk){var st=p.cal||{};
 function planCard(d,title,sub){var dk=iso(d),D=DY(),p=D.plans[dk]||{};
   var o='<section class="card" id="plan-'+dk+'"><div class="cardhead"><h2>'+title+'</h2><span class="small muted">'+h(shortDate(d))+'</span></div><div class="plan"><span class="small muted">'+sub+'</span>';
   [["b1","Blocco 1",tt(hm(D.set.wake)+60),b1Hint(dk)],["b2","Blocco 2",tt(hm(D.set.wake)+300),"Clienti e consegne"],["b3","Blocco 3",tt(hm(D.set.wake)+450),"Vendita: un lead, una demo o un messaggio"]].forEach(function(b){
-    o+='<label>'+b[1]+' · '+b[2]+'<input class="tin" data-in="dplan" data-k="'+dk+'" data-b="'+b[0]+'" value="'+h(p[b[0]]||"")+'" placeholder="'+h(b[3])+'" enterkeyhint="done" maxlength="120"></label>'});
+    o+='<label>'+b[1]+' · '+b[2]+'<input class="tin" data-in="dplan" data-k="'+dk+'" data-b="'+b[0]+'" value="'+h(p[b[0]]||"")+'" placeholder="'+h(b[3])+'" enterkeyhint="done" maxlength="240"></label>'});
   o+='<button class="big'+(p.ok&&!p.dirty&&(p.cal||{}).ok?" okk":"")+'" data-act="dconfirm" data-k="'+dk+'">'+(p.ok&&!p.dirty?((p.cal||{}).ok?"Piano confermato":"Rimetti nel calendario"):"Conferma e metti nel calendario")+'</button>'+calLine(p,dk);
   return o+'</div></section>'}
 function goalCard(){var G0=DY().goal,v={can:+G0.can||0,sav:+G0.sav||0,rem:+G0.rem||0},ok=v.can>=GOAL.can&&v.sav>=GOAL.sav&&v.rem>=GOAL.rem;
@@ -746,20 +764,33 @@ function goalCard(){var G0=DY().goal,v={can:+G0.can||0,sav:+G0.sav||0,rem:+G0.re
   [["can","Canoni ricorrenti al mese, €"],["sav","Risparmi, €"],["rem","Clienti chiusi senza incontrarli"]].forEach(function(r){o+='<label>'+r[1]+'<input class="tin" id="goal-'+r[0]+'" inputmode="numeric" value="'+(v[r[0]]||"")+'" placeholder="0"></label>'});
   o+='<button class="big" data-act="dgoal">Salva</button>'+(G0.at?'<span class="small muted">Ultimo aggiornamento: '+h(shortDate(parse(G0.at)))+'</span>':'')+'</div></details></section>';
   return o}
-function viewGiornata(){var d=today(),dk=iso(d),D=DY(),sc=score(d),st=dStreak(),C=201.06,ln=longDate(d),now=nowMin(),W=hm(D.set.wake),p=D.plans[dk];
+function isWide(){return window.innerWidth>=980}
+function inboxOpen(){var D=DY(),ib=D.inbox||{};return Object.keys(ib).map(function(k){var x=ib[k]||{};return {_id:k,t:x.t,at:x.at,del:x.del,used:x.used,done:x.done}}).filter(function(x){return x.t&&!x.del&&!x.used&&!x.done}).sort(function(a,b){return (a.at||0)-(b.at||0)})}
+function inboxTarget(){if(inbT)return inbT;var D=DY(),dk=iso(today()),p=D.plans[dk];return nowMin()<hm(D.set.wake)+420&&!(p&&p.ok)?"oggi":"domani"}
+function inboxCard(){var L=inboxOpen(),T=inboxTarget(),o='<section class="card" id="inbox"><div class="cardhead"><h2>Da fare</h2><span class="small muted">'+L.length+(L.length===1?' cosa':' cose')+'</span></div><div class="plan">';
+  o+='<div class="addrow"><input class="tin" id="inb-in" placeholder="Ti viene in mente una cosa? Scrivila qui" enterkeyhint="done" maxlength="120"><button class="big" data-act="dinadd" aria-label="Aggiungi">+</button></div>';
+  if(L.length){o+='<div class="seg"><span class="small muted">Metti in</span><button data-act="dintgt" data-t="oggi"'+(T==="oggi"?' aria-pressed="true"':'')+'>Oggi</button><button data-act="dintgt" data-t="domani"'+(T==="domani"?' aria-pressed="true"':'')+'>Domani</button></div>'}
+  o+='</div>';
+  L.forEach(function(x){o+='<div class="inb"><span>'+h(x.t)+'</span><span class="inbb"><button data-act="dinput" data-id="'+x._id+'" data-b="b1" aria-label="Nel blocco 1">1</button><button data-act="dinput" data-id="'+x._id+'" data-b="b2" aria-label="Nel blocco 2">2</button><button data-act="dinput" data-id="'+x._id+'" data-b="b3" aria-label="Nel blocco 3">3</button><button class="ok" data-act="dindone" data-id="'+x._id+'" aria-label="Fatto">✓</button><button data-act="dindel" data-id="'+x._id+'" aria-label="Togli">×</button></span></div>'});
+  if(!L.length)o+='<div class="small muted" style="padding:0 14px 14px">Svuota la testa qui. La sera le metti nei blocchi con 1, 2 o 3.</div>';
+  return o+'</section>'}
+function weekCard(){var t=today(),m=monday(t),o='<section class="card"><div class="cardhead"><h2>Settimana</h2><span class="small muted">vinta = 80%</span></div><div class="wk">';
+  for(var i=0;i<7;i++){var d=addDays(m,i),fut=diff(d,t)>0,sc=fut?null:score(d),won=sc&&sc.p>=.8;
+    o+='<div class="'+(diff(d,t)===0?"now ":"")+(won?"won":"")+'"><i><u data-bar="wk'+i+'" data-val="'+(sc?sc.p:0)+'"></u></i><s>'+DN[i]+'</s><b>'+(sc?Math.round(sc.p*100)+"%":"")+'</b></div>'}
+  return o+'</div></section>'}
+function headBlock(d){var dk=iso(d),sc=score(d),st=dStreak(),C=201.06,ln=longDate(d);
   var o='<div class="head"><div><span class="eyebrow">Giornata</span><h1>'+h(ln.charAt(0).toUpperCase()+ln.slice(1))+'</h1><div class="chips">'+(st>0?'<span class="chip good">'+st+(st===1?' giorno':' giorni')+' di fila</span>':'<span class="chip">Giornata vinta: 80% spuntato</span>')+tesiChip(dk)+'</div></div>';
-  o+='<div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32" stroke-dasharray="'+C+'" data-ring="'+C+'" data-bar="dring" data-val="'+sc.p+'"/></svg><b><em>'+sc.n+'<span>/'+sc.t+'</span></em></b></div></div>';
-  o+=nowCard(d);
-  if(!(p&&p.ok)&&now<W+420)o+=planCard(d,"Piano di oggi","Ieri non l'hai fatto: scrivi adesso i 3 compiti, ci vuole un minuto.");
-  o+=dayList(d);
-  o+=planCard(addDays(d,1),"Domani","Ogni sera, un compito per blocco. Domattina sai già cosa fare.");
-  o+=goalCard();
-  o+='<section class="card"><details><summary>Orari</summary><div class="set"><label for="set-wake">Sveglia</label><input id="set-wake" type="time" value="'+h(D.set.wake)+'" data-in="dwake"></div><div class="set"><label for="set-gym">Palestra</label><input id="set-gym" type="time" value="'+h(D.set.gym)+'" data-in="dgym"></div><div class="rule"><span class="small muted">I blocchi si spostano con la sveglia: Blocco 1 un\'ora dopo, Blocco 2 dopo pranzo, Blocco 3 nel pomeriggio.</span></div></details></section>';
-  o+='<div class="sync" id="sync">'+syncText()+'</div>';
-  return o}
+  return o+'<div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32" stroke-dasharray="'+C+'" data-ring="'+C+'" data-bar="dring" data-val="'+sc.p+'"/></svg><b><em>'+sc.n+'<span>/'+sc.t+'</span></em></b></div></div>'}
+function orariCard(){var D=DY();return '<section class="card"><details><summary>Orari</summary><div class="set"><label for="set-wake">Sveglia</label><input id="set-wake" type="time" value="'+h(D.set.wake)+'" data-in="dwake"></div><div class="set"><label for="set-gym">Palestra</label><input id="set-gym" type="time" value="'+h(D.set.gym)+'" data-in="dgym"></div><div class="rule"><span class="small muted">I blocchi si spostano con la sveglia: Blocco 1 un\'ora dopo, Blocco 2 dopo pranzo, Blocco 3 nel pomeriggio.</span></div></details></section>'}
+function viewGiornata(){var d=today(),dk=iso(d),D=DY(),now=nowMin(),W=hm(D.set.wake),p=D.plans[dk],
+  oggi=!(p&&p.ok)&&now<W+420?planCard(d,"Piano di oggi","Ieri non l'hai fatto: scrivi adesso i 3 compiti, ci vuole un minuto."):"",
+  dom=planCard(addDays(d,1),"Domani","Ogni sera, un compito per blocco. Domattina sai già cosa fare."),
+  sync='<div class="sync" id="sync">'+syncText()+'</div>';
+  if(isWide())return '<div class="dgrid"><div class="dcol">'+headBlock(d)+nowCard(d)+dayList(d)+'</div><div class="dcol">'+oggi+dom+inboxCard()+'</div><div class="dcol">'+weekCard()+goalCard()+orariCard()+sync+'</div></div>';
+  return headBlock(d)+nowCard(d)+oggi+dayList(d)+dom+inboxCard()+weekCard()+goalCard()+orariCard()+sync}
 
 /* calendario */
-var mcpP=null, calBusy={}, openGoal=false;
+var mcpP=null, calBusy={}, openGoal=false, inbT=null, wasWide=null;
 function getMcp(){if(!mcpP){var c=window.claude;mcpP=c&&c.use?c.use("mcp").catch(function(){return null}):Promise.resolve(null)}return mcpP}
 function stamp(dk,m){var d=addDays(parse(dk),Math.floor(m/1440));m=((m%1440)+1440)%1440;return iso(d)+"T"+String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")+":00"}
 function evs(dk){var d=parse(dk),D=DY(),W=hm(D.set.wake),G=hm(D.set.gym),p=D.plans[dk]||{},g=gymFor(d),out=[];
@@ -805,12 +836,12 @@ setInterval(function(){var D=S.day&&S.day.plans?S.day:null;if(!D)return;
   var m=nowMin();if(m!==lastMin){var first=lastMin<0;lastMin=m;if(!first&&tab==="giornata")safeRender()}
 },1000);
 function safeRender(){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;render()}
-function readPlan(dk){var D=DY(),p=D.plans[dk]||(D.plans[dk]={});document.querySelectorAll('[data-in="dplan"][data-k="'+dk+'"]').forEach(function(el){p[el.dataset.b]=el.value.trim().slice(0,120)});return p}
+function readPlan(dk){var D=DY(),p=D.plans[dk]||(D.plans[dk]={});document.querySelectorAll('[data-in="dplan"][data-k="'+dk+'"]').forEach(function(el){p[el.dataset.b]=el.value.trim().slice(0,240)});return p}
 
 function render(){
   cw=curWeekRaw();
   var v=document.getElementById("view");
-  v.innerHTML=tab==="giornata"?viewGiornata():tab==="progressi"?viewProgressi():tab==="piano"?viewPiano():viewOggi();
+  wasWide=isWide();v.classList.toggle("wide",tab==="giornata"&&wasWide);v.innerHTML=tab==="giornata"?viewGiornata():tab==="progressi"?viewProgressi():tab==="piano"?viewPiano():viewOggi();
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   v.querySelectorAll("[data-bar]").forEach(function(el){var k=el.dataset.bar,val=+el.dataset.val,p=prev[k]||0;
     animBar(el,p,val);prev[k]=val});
@@ -821,8 +852,8 @@ function animBar(el,p,v){
   var go=p!==v&&!RM&&typeof el.animate==="function";
   if(el.dataset.ring){var C=+el.dataset.ring;el.style.strokeDashoffset=C*(1-v);
     if(go)el.animate([{strokeDashoffset:C*(1-p)},{strokeDashoffset:C*(1-v)}],EASE)}
-  else{el.style.transform="scaleX("+v+")";
-    if(go)el.animate([{transform:"scaleX("+p+")"},{transform:"scaleX("+v+")"}],EASE)}}
+  else{var ax=/^wk/.test(el.dataset.bar)?"scaleY":"scaleX";el.style.transform=ax+"("+v+")";
+    if(go)el.animate([{transform:ax+"("+p+")"},{transform:ax+"("+v+")"}],EASE)}}
 
 /* ---------- timer di recupero ---------- */
 var rest=null, restInt=0, actx=null, lock=null;
@@ -944,11 +975,21 @@ ACT.dfocus=function(d){DY().focus={t0:Date.now(),len:+d.len,kind:d.kind,dk:iso(t
 ACT.dfstop=function(){DY().focus=null;commit()};
 ACT.dgoal=function(){var D=DY(),v={};["can","sav","rem"].forEach(function(k){var el=document.getElementById("goal-"+k),n=el?num(el.value.replace(/\./g,"")):null;v[k]=n===null?0:Math.max(0,Math.round(n))});
   v.at=iso(today());D.goal=v;var t=today();if(t.getDay()===0){var dn=D.done[iso(t)]||(D.done[iso(t)]={});dn.rev=1}openGoal=false;commit();toast("Numeri salvati.")};
-IN.dplan=function(v,d){var D=DY(),p=D.plans[d.k]||(D.plans[d.k]={});p[d.b]=v.trim().slice(0,120);if(p.ok)p.dirty=1;
+IN.dplan=function(v,d){var D=DY(),p=D.plans[d.k]||(D.plans[d.k]={});p[d.b]=v.trim().slice(0,240);if(p.ok)p.dirty=1;
   if(d.now)commit();else commitQuiet()};
 IN.dwake=function(v){if(/^\d\d:\d\d$/.test(v)){DY().set.wake=v;commit()}};
 IN.dgym=function(v){if(/^\d\d:\d\d$/.test(v)){DY().set.gym=v;commit()}};
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".tin"))e.target.blur()});
+
+ACT.dinadd=function(){var el=document.getElementById("inb-in"),t=el?el.value.trim().slice(0,120):"";if(!t){if(el)el.focus();return}
+  var D=DY();if(!D.inbox||typeof D.inbox!=="object")D.inbox={};D.inbox["i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]={t:t,at:Date.now()};commit();var n=document.getElementById("inb-in");if(n)n.focus()};
+ACT.dintgt=function(d){inbT=d.t;render()};
+ACT.dinput=function(d){var D=DY(),x=(D.inbox||{})[d.id];if(!x)return;var day=inboxTarget()==="oggi"?today():addDays(today(),1),k=iso(day),p=D.plans[k]||(D.plans[k]={});
+  p[d.b]=p[d.b]?(p[d.b]+" · "+x.t).slice(0,240):x.t;if(p.ok)p.dirty=1;x.used=k;commit();toast("Messo in "+(inboxTarget()==="oggi"?"oggi":"domani")+", Blocco "+d.b.slice(1)+".")};
+ACT.dindone=function(d){var x=(DY().inbox||{})[d.id];if(x){x.done=Date.now();commit()}};
+ACT.dindel=function(d){var x=(DY().inbox||{})[d.id];if(x){x.del=1;commit()}};
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="inb-in"){e.preventDefault();ACT.dinadd()}},true);
+window.addEventListener("resize",function(){if(tab==="giornata"&&wasWide!==null&&isWide()!==wasWide)safeRender()});
 document.addEventListener("click",function(e){var t=e.target.closest("[data-act]");if(t&&!t.disabled&&ACT[t.dataset.act])ACT[t.dataset.act](t.dataset)});
 document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches(".step input")){if(!num(t.value)){t.value="";return}var v0=t.value;setTimeout(function(){try{if(t.value===v0)t.select()}catch(x){}},0)}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".step input"))e.target.blur()});
