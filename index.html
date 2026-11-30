@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Autopilota Palestra</title>
+<title>Autopilota</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" href="/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Palestra">
+<meta name="apple-mobile-web-app-title" content="Autopilota">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ECEFF2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E151C" media="(prefers-color-scheme: dark)">
@@ -242,6 +242,33 @@ button.sub{flex-direction:row;align-items:center;gap:10px;min-height:50px}
 .warn h2{color:var(--larch)}
 .bk{display:block;width:100%;margin-top:8px;font:inherit;font-size:12px;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:8px}
 .sync{font-size:12px;color:var(--muted);text-align:center}
+
+/* giornata */
+.tabs div.t4{grid-template-columns:repeat(4,1fr)}
+.nowcard{background:var(--surface);border:2px solid var(--larch);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.nowcard.calm{border-color:var(--line)}
+.nowcard .eyebrow{color:var(--larch)} .nowcard.calm .eyebrow{color:var(--muted)}
+.nowcard h2{font-size:28px}
+.nowcard .task{font-size:17px;font-weight:600}
+.fbox{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--surface2)}
+.fbox .num{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.tin{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tin::placeholder{color:var(--muted);opacity:.7}
+.plan{display:flex;flex-direction:column;gap:10px;padding:0 14px 14px}
+.plan label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.plan label span{text-transform:none;letter-spacing:0;font-weight:500}
+.calst{font-size:12.5px;color:var(--muted);text-align:center}
+.calst.ok{color:var(--done);font-weight:600} .calst.err{color:var(--bad);font-weight:600}
+.item .at{flex:none;width:44px;font-family:var(--display);font-size:17px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.item.cur{background:color-mix(in srgb,var(--larch) 9%,transparent)}
+.item.cur .at{color:var(--larch)}
+.subitems{padding:0 14px 8px 70px;display:flex;flex-direction:column}
+.subitems .item{padding:6px 0;min-height:42px;border-top:0}
+.subitems .tick{width:22px;height:22px}
+.gl{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.gl .row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.gl .row b{font-variant-numeric:tabular-nums}
+.ready{color:var(--done);font-weight:700}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 
@@ -250,8 +277,9 @@ button.sub{flex-direction:row;align-items:center;gap:10px;min-height:50px}
   <div class="row"><span id="restlab">Recupero</span><span class="num" id="restnum">0:00</span></div>
   <div class="bar"><u id="restbar"></u></div></button></div>
 <div class="toast" id="toast" hidden><div id="toasttxt"></div></div>
-<nav class="tabs" aria-label="Sezioni"><div>
-  <button data-act="tab" data-t="oggi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Oggi</button>
+<nav class="tabs" aria-label="Sezioni"><div class="t4">
+  <button data-act="tab" data-t="giornata"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Giornata</button>
+  <button data-act="tab" data-t="oggi"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Allenamento</button>
   <button data-act="tab" data-t="progressi"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Progressi</button>
   <button data-act="tab" data-t="piano"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Piano</button>
 </div></nav>
@@ -322,7 +350,7 @@ function num(v){var n=parseFloat(String(v).replace(",","."));return isFinite(n)?
 
 /* ---------- stato ---------- */
 var LS="autopilota-v1";
-function blank(){return {v:1,start:"2026-10-05",from:"2026-10-08",startWeight:90,adj:0,log:{},habits:{},weights:{},waist:{},updatedAt:0}}
+function blank(){return {v:1,start:"2026-10-05",from:"2026-10-08",startWeight:90,adj:0,log:{},habits:{},weights:{},waist:{},day:{},updatedAt:0}}
 function norm(s){var b=blank();
   if(!s.from){ if(s.start==="2026-10-12"){s.start=b.start;s.from=b.from;s.log={}} else if(s.start)s.from=s.start }
   for(var k in b){if(s[k]===undefined||s[k]===null)s[k]=b[k]}return s}
@@ -459,7 +487,7 @@ function macros(){var c=445+Math.round(37.5*S.adj);return {p:175,c:c,f:90,k:175*
 function postStreak(){var t=today(),n=0;for(var i=0;i<200;i++){var h=S.habits[iso(addDays(t,-i))];if(h&&h.post)n++;else if(i===0)continue;else break}return n}
 
 /* ---------- UI state ---------- */
-var tab=(location.hash||"").slice(1); if(["oggi","progressi","piano"].indexOf(tab)<0)tab="oggi";
+var tab=(location.hash||"").slice(1); if(["giornata","oggi","progressi","piano"].indexOf(tab)<0)tab="giornata";
 var cw=curWeekRaw(), vw=cw, vd=(today().getDay()+6)%7, dayKey=iso(today());
 function inPlan(w){return w>=1&&w<=WEEKS}
 function wMin(){return Math.min(1,cw)} function wMax(){return Math.max(WEEKS,cw)}
@@ -613,10 +641,176 @@ function viewPiano(){
   o+='</section><section class="card"><div class="cardhead"><h2>Impostazioni</h2></div><div class="set"><label for="set-start">Lunedì di inizio</label><input id="set-start" type="date" value="'+S.start+'" data-in="start"></div><div class="set"><label for="set-sw">Peso di partenza, kg</label><input id="set-sw" type="number" inputmode="decimal" step="any" value="'+S.startWeight+'" data-in="startw" style="max-width:100px"></div><div class="rule"><b>Backup</b><span class="small muted">Copia tutti i dati come testo e incollali in Note. Per ripristinarli, incolla il testo qui sotto.</span><button class="big ghost" data-act="bkcopy" style="margin-top:8px">Copia backup</button><textarea id="bk-text" class="bk" rows="3" placeholder="Incolla qui un backup" aria-label="Testo del backup"></textarea><button class="big ghost" data-act="bkload" style="margin-top:8px">Ripristina</button></div><div class="rule"><b>Sulla home del telefono</b><span class="small muted">Apri questa pagina nel browser del telefono, poi usa Condividi e Aggiungi alla schermata Home. Si apre con un tocco, come un\'app.</span></div></section><div class="sync" id="sync">'+syncText()+'</div>';
   return o}
 
+/* ---------- giornata ---------- */
+var TESI="2026-12-10", CAL="Google Calendar", GOAL={can:2600,sav:10000,rem:3};
+var ROUT=[["up","Giù dal letto","Al primo suono, niente rinvio"],["bed","Letto e stanza in ordine","2 minuti, finestra aperta"],
+  ["teeth","Denti e faccia","Acqua fredda sul viso"],["water","Mezzo litro d'acqua","Prima di tutto il resto"],
+  ["move","Attivazione 5 minuti","Vacuum 4 × 20 s, chin tucks 2 × 10, 20 squat, poi 2 minuti di luce fuori"],
+  ["food","Colazione e creatina","Seduto, senza telefono"]];
+function DY(){var d=S.day;if(!d||typeof d!=="object")d=S.day={};["plans","done","goal","set"].forEach(function(k){if(!d[k]||typeof d[k]!=="object")d[k]={}});
+  if(!/^\d\d:\d\d$/.test(d.set.wake||""))d.set.wake="09:00";if(!/^\d\d:\d\d$/.test(d.set.gym||""))d.set.gym="20:00";return d}
+function hm(s){var a=String(s).split(":");return (+a[0])*60+(+a[1])}
+function tt(m){m=((m%1440)+1440)%1440;return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")}
+function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
+function gymFor(d){var wd=(d.getDay()+6)%7,s=DAY2S[wd];if(!s)return null;var w=Math.floor(diff(d,start())/7)+1;return {s:s,w:w,live:inPlan(w)&&counted(d)}}
+function b1Hint(dk){return dk<=TESI?"Discussione tesi: slide, prova a voce, domande":"La cosa più importante per Auralp"}
+function slots(d){var D=DY(),W=hm(D.set.wake),G=hm(D.set.gym),dk=iso(d),p=D.plans[dk]||{},g=gymFor(d),out=[];
+  out.push({id:"r",k:"rout",at:W,end:W+45,title:"Routine del mattino"});
+  out.push({id:"b1",k:"block",at:W+60,end:W+180,title:"Blocco 1",task:p.b1||"",hint:b1Hint(dk)});
+  out.push({id:"nosoc",k:"item",at:W+180,end:W+300,title:"Mattina senza social",sub:"Pranzo e pausa fino alle "+tt(W+300)+". Spunta se fino a qui niente scroll."});
+  out.push({id:"b2",k:"block",at:W+300,end:W+420,title:"Blocco 2",task:p.b2||"",hint:"Clienti e consegne"});
+  out.push({id:"b3",k:"block",at:W+450,end:W+510,title:"Blocco 3",task:p.b3||"",hint:"Vendita: un lead, una demo o un messaggio"});
+  if(d.getDay()===0)out.push({id:"rev",k:"rev",at:W+540,end:W+555,title:"Controllo settimanale",sub:"Aggiorna i 3 numeri dell'obiettivo Australia, qui sotto"});
+  out.push({id:"gym",k:"gym",at:G,end:G+90,title:g?"Palestra · "+P[g.s].name:"Camminata 30-40 minuti",sub:g?P[g.s].focus:"Giorno di riposo dai pesi",g:g});
+  out.push({id:"plan",k:"plan",at:G+150,end:G+165,title:"Pianifica domani",sub:"3 compiti, uno per blocco. Poi vanno nel calendario."});
+  out.push({id:"phone",k:"item",at:W+885,end:W+900,title:"Telefono in cucina, a letto",sub:"Sveglia domani alle "+tt(W)});
+  out.sort(function(a,b){return a.at-b.at});return out}
+function dayIds(d){var ids=ROUT.map(function(r){return r[0]});slots(d).forEach(function(x){if(x.id!=="r")ids.push(x.id)});return ids}
+function isDone(d,id){var D=DY(),dk=iso(d),dn=D.done[dk]||{};
+  if(id==="gym"){var g=gymFor(d);if(g&&g.live&&sessDone(g.w,g.s))return true;return !!dn.gym}
+  if(id==="plan"){var p=D.plans[iso(addDays(d,1))];return !!(p&&p.ok)}
+  if(id==="r")return ROUT.every(function(r){return dn[r[0]]});
+  return !!dn[id]}
+function score(d){var ids=dayIds(d),n=ids.filter(function(id){return isDone(d,id)}).length;return {n:n,t:ids.length,p:n/ids.length}}
+function hasData(d){var D=DY(),dk=iso(d),dn=D.done[dk];return !!(dn&&Object.keys(dn).some(function(k){return dn[k]}))||!!D.plans[dk]}
+function dStreak(){var t=today(),n=0;if(score(t).p>=.8)n++;
+  for(var i=1;i<400;i++){var d=addDays(t,-i);if(!hasData(d))break;if(score(d).p>=.8)n++;else break}return n}
+function tesiChip(dk){var n=diff(parse(TESI),parse(dk));if(n<0)return "";return '<span class="chip'+(n===0?' good':'')+'">'+(n===0?"Oggi la discussione. Vai.":"Discussione tesi tra "+n+(n===1?" giorno":" giorni"))+'</span>'}
+function focusLeft(){var f=DY().focus;if(!f||!f.t0)return null;return f.t0+f.len*60000-Date.now()}
+
+function curSlot(d,now){var sl=slots(d),D=DY(),W=hm(D.set.wake),c=null;
+  if(now<W||now>=W+900)return {k:"sleep",at:W};
+  for(var i=0;i<sl.length;i++){if(sl[i].at<=now&&sl[i].at<W+900)c={s:sl[i],next:sl[i+1]||null}}
+  return c}
+function nowCard(d){var dk=iso(d),D=DY(),now=nowMin(),c=curSlot(d,now),f=D.focus&&D.focus.dk===dk?D.focus:null,o;
+  if(c.k==="sleep"){var night=now>=hm(D.set.wake)+900||now<hm(D.set.wake)-60;
+    return '<section class="nowcard calm"><span class="eyebrow">Adesso</span><h2>'+(night?"Notte":"Quasi ora")+'</h2><span class="muted">'+(night?"Telefono in cucina e a letto. Sveglia alle "+h(D.set.wake)+".":"Sveglia alle "+h(D.set.wake)+". Il telefono resta dov'è.")+'</span></section>'}
+  var s=c.s,nx=c.next,done=s.id==="r"?isDone(d,"r"):isDone(d,s.id),past=now>=s.end;
+  if(done||(past&&s.k!=="block"&&s.k!=="rout")){
+    o='<section class="nowcard calm"><span class="eyebrow">Adesso</span><h2>'+(done?h(s.title)+' ✓':'Tempo libero')+'</h2>';
+    o+='<span class="muted">'+(nx?'Prossimo: '+h(nx.title)+(nx.task?' · '+h(nx.task):'')+' alle '+tt(nx.at)+'.':'Giornata chiusa.')+'</span>';
+    if(!done&&s.k!=="block")o+='<button class="big ghost" data-act="dtick" data-id="'+s.id+'">Segna fatto: '+h(s.title)+'</button>';
+    return o+'</section>'}
+  o='<section class="nowcard"><span class="eyebrow">Adesso · fino alle '+tt(s.end)+'</span><h2>'+h(s.title)+'</h2>';
+  if(s.k==="rout"){var dn=D.done[dk]||{},left=ROUT.filter(function(r){return !dn[r[0]]}),r=left[0];
+    o+='<span class="task">'+h(r[1])+'</span><span class="small muted">'+h(r[2])+'</span><button class="big" data-act="dtick" data-id="'+r[0]+'">Fatto · '+(ROUT.length-left.length+1)+' di '+ROUT.length+'</button>';
+    return o+'</section>'}
+  if(s.k==="block"){
+    if(!s.task)o+='<label class="plan" style="padding:0"><span class="small muted">Cosa fai in questo blocco? Una cosa sola.</span><input class="tin" data-in="dplan" data-now="1" data-k="'+dk+'" data-b="'+s.id+'" placeholder="'+h(s.hint)+'" enterkeyhint="done"></label>';
+    else o+='<span class="task">'+h(s.task)+'</span>';
+    o+='<span class="small muted">Telefono in un\'altra stanza.</span>'+focusBox(f);
+    o+='<button class="big okk" data-act="dtick" data-id="'+s.id+'">'+h(s.title)+' fatto</button>';
+    return o+'</section>'}
+  if(s.k==="gym"){if(s.sub)o+='<span class="task">'+h(s.sub)+'</span>';
+    if(s.g&&s.g.live)o+='<button class="big" data-act="dgym">Apri l\'allenamento</button><span class="small muted">Si spunta da solo quando chiudi la seduta.</span>';
+    else o+='<button class="big" data-act="dtick" data-id="gym">Fatto</button>';
+    return o+'</section>'}
+  if(s.k==="plan"){o+='<span class="muted">'+h(s.sub)+'</span><button class="big" data-act="dgoplan">Pianifica domani</button>';return o+'</section>'}
+  if(s.k==="rev"){o+='<span class="muted">'+h(s.sub)+'</span><button class="big" data-act="dgogoal">Aggiorna i numeri</button>';return o+'</section>'}
+  o+='<span class="muted">'+h(s.sub||"")+'</span><button class="big" data-act="dtick" data-id="'+s.id+'">Fatto</button>';
+  return o+'</section>'}
+function focusBox(f){
+  if(!f)return '<div class="rowbtn"><button class="big ghost" data-act="dfocus" data-len="50" data-kind="focus">Avvia 50 minuti</button></div>';
+  var left=focusLeft(),end=left<=0,lab=f.kind==="focus"?"Focus":"Pausa";
+  if(end)return '<div class="fbox"><b>'+(f.kind==="focus"?"50 minuti fatti. Ora 10 di pausa, lontano dallo schermo.":"Pausa finita. Si riparte.")+'</b><div class="rowbtn">'+(f.kind==="focus"?'<button class="big" data-act="dfocus" data-len="10" data-kind="pausa">Pausa 10 minuti</button>':'<button class="big" data-act="dfocus" data-len="50" data-kind="focus">Altri 50 minuti</button>')+'<button class="big ghost" data-act="dfstop">Chiudi</button></div></div>';
+  return '<div class="fbox"><div class="trow"><span class="num" id="df-num">'+clock(Math.max(0,left))+'</span><span class="small muted">'+lab+' · '+f.len+' min</span><button class="link" data-act="dfstop">Ferma</button></div><div class="tbar"><u id="df-bar" style="width:'+Math.min(100,(1-left/(f.len*60000))*100)+'%"></u></div></div>'}
+
+function rowItem(d,s,cur){var done=isDone(d,s.id),c="item"+(done?" full":"")+(cur?" cur":"")+(hit==="d:"+s.id?" just":""),sub=s.k==="block"?(s.task?h(s.task):'<span style="opacity:.7">'+h(s.hint)+'</span>'):h(s.sub||"");
+  var act=s.k==="gym"&&s.g&&s.g.live?'data-act="dgym"':s.k==="plan"?'data-act="dgoplan"':s.k==="rev"?'data-act="dgogoal"':'data-act="dtick" data-id="'+s.id+'"';
+  return '<button class="'+c+'" '+act+'><span class="at">'+tt(s.at)+'</span><span><b>'+h(s.title)+'</b><em>'+sub+'</em></span><span class="tick">✓</span></button>'}
+function dayList(d){var dk=iso(d),D=DY(),now=nowMin(),c=curSlot(d,now),cid=c&&c.s?c.s.id:null,sl=slots(d),dn=D.done[dk]||{},o='<section class="card"><div class="cardhead"><h2>La giornata</h2><span class="small muted">tocca per spuntare</span></div>';
+  sl.forEach(function(s){
+    if(s.k==="rout"){var n=ROUT.filter(function(r){return dn[r[0]]}).length;
+      o+='<div class="item'+(n===ROUT.length?" full":"")+(cid==="r"?" cur":"")+'" style="cursor:default"><span class="at">'+tt(s.at)+'</span><span><b>'+h(s.title)+'</b><em>'+n+' di '+ROUT.length+'</em></span><span class="tick">✓</span></div><div class="subitems">';
+      ROUT.forEach(function(r){o+='<button class="item'+(dn[r[0]]?" full":"")+(hit==="d:"+r[0]?" just":"")+'" data-act="dtick" data-id="'+r[0]+'"><span class="tick">✓</span><span><b>'+h(r[0]==="up"?r[1]+" alle "+D.set.wake:r[1])+'</b></span></button>'});
+      o+='</div>';return}
+    o+=rowItem(d,s,cid===s.id)});
+  return o+'</section>'}
+function calLine(p,dk){var st=p.cal||{};
+  if(calBusy[dk])return '<div class="calst">Metto il piano nel calendario…</div>';
+  if(st.err)return '<div class="calst err">'+h(st.err)+'</div>';
+  if(p.dirty)return '<div class="calst">Hai cambiato il piano: conferma di nuovo per aggiornare il calendario.</div>';
+  if(st.ok)return '<div class="calst ok">Nel calendario con gli avvisi ✓</div>';
+  return ""}
+function planCard(d,title,sub){var dk=iso(d),D=DY(),p=D.plans[dk]||{};
+  var o='<section class="card" id="plan-'+dk+'"><div class="cardhead"><h2>'+title+'</h2><span class="small muted">'+h(shortDate(d))+'</span></div><div class="plan"><span class="small muted">'+sub+'</span>';
+  [["b1","Blocco 1",tt(hm(D.set.wake)+60),b1Hint(dk)],["b2","Blocco 2",tt(hm(D.set.wake)+300),"Clienti e consegne"],["b3","Blocco 3",tt(hm(D.set.wake)+450),"Vendita: un lead, una demo o un messaggio"]].forEach(function(b){
+    o+='<label>'+b[1]+' · '+b[2]+'<input class="tin" data-in="dplan" data-k="'+dk+'" data-b="'+b[0]+'" value="'+h(p[b[0]]||"")+'" placeholder="'+h(b[3])+'" enterkeyhint="done" maxlength="120"></label>'});
+  o+='<button class="big'+(p.ok&&!p.dirty&&(p.cal||{}).ok?" okk":"")+'" data-act="dconfirm" data-k="'+dk+'">'+(p.ok&&!p.dirty?((p.cal||{}).ok?"Piano confermato":"Rimetti nel calendario"):"Conferma e metti nel calendario")+'</button>'+calLine(p,dk);
+  return o+'</div></section>'}
+function goalCard(){var G0=DY().goal,v={can:+G0.can||0,sav:+G0.sav||0,rem:+G0.rem||0},ok=v.can>=GOAL.can&&v.sav>=GOAL.sav&&v.rem>=GOAL.rem;
+  var o='<section class="card" id="goal"><div class="cardhead"><h2>Obiettivo Australia</h2><span class="small '+(ok?"ready":"muted")+'">'+(ok?"Pronto a partire":"parti quando sono tutti verdi")+'</span></div>';
+  [["can","Canoni al mese",GOAL.can," €"],["sav","Risparmi",GOAL.sav," €"],["rem","Clienti chiusi a distanza",GOAL.rem,""]].forEach(function(r){var x=v[r[0]];
+    o+='<div class="gl"><div class="row"><span>'+r[1]+'</span><b>'+x.toLocaleString("it-IT")+' / '+r[2].toLocaleString("it-IT")+r[3]+'</b></div><div class="bar"><u data-bar="g'+r[0]+'" data-val="'+Math.min(1,x/r[2])+'"></u></div></div>'});
+  o+='<details'+(openGoal?" open":"")+'><summary>Aggiorna (la domenica)</summary><div class="plan">';
+  [["can","Canoni ricorrenti al mese, €"],["sav","Risparmi, €"],["rem","Clienti chiusi senza incontrarli"]].forEach(function(r){o+='<label>'+r[1]+'<input class="tin" id="goal-'+r[0]+'" inputmode="numeric" value="'+(v[r[0]]||"")+'" placeholder="0"></label>'});
+  o+='<button class="big" data-act="dgoal">Salva</button>'+(G0.at?'<span class="small muted">Ultimo aggiornamento: '+h(shortDate(parse(G0.at)))+'</span>':'')+'</div></details></section>';
+  return o}
+function viewGiornata(){var d=today(),dk=iso(d),D=DY(),sc=score(d),st=dStreak(),C=201.06,ln=longDate(d),now=nowMin(),W=hm(D.set.wake),p=D.plans[dk];
+  var o='<div class="head"><div><span class="eyebrow">Giornata</span><h1>'+h(ln.charAt(0).toUpperCase()+ln.slice(1))+'</h1><div class="chips">'+(st>0?'<span class="chip good">'+st+(st===1?' giorno':' giorni')+' di fila</span>':'<span class="chip">Giornata vinta: 80% spuntato</span>')+tesiChip(dk)+'</div></div>';
+  o+='<div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" cx="38" cy="38" r="32" stroke-dasharray="'+C+'" data-ring="'+C+'" data-bar="dring" data-val="'+sc.p+'"/></svg><b><em>'+sc.n+'<span>/'+sc.t+'</span></em></b></div></div>';
+  o+=nowCard(d);
+  if(!(p&&p.ok)&&now<W+420)o+=planCard(d,"Piano di oggi","Ieri non l'hai fatto: scrivi adesso i 3 compiti, ci vuole un minuto.");
+  o+=dayList(d);
+  o+=planCard(addDays(d,1),"Domani","Ogni sera, un compito per blocco. Domattina sai già cosa fare.");
+  o+=goalCard();
+  o+='<section class="card"><details><summary>Orari</summary><div class="set"><label for="set-wake">Sveglia</label><input id="set-wake" type="time" value="'+h(D.set.wake)+'" data-in="dwake"></div><div class="set"><label for="set-gym">Palestra</label><input id="set-gym" type="time" value="'+h(D.set.gym)+'" data-in="dgym"></div><div class="rule"><span class="small muted">I blocchi si spostano con la sveglia: Blocco 1 un\'ora dopo, Blocco 2 dopo pranzo, Blocco 3 nel pomeriggio.</span></div></details></section>';
+  o+='<div class="sync" id="sync">'+syncText()+'</div>';
+  return o}
+
+/* calendario */
+var mcpP=null, calBusy={}, openGoal=false;
+function getMcp(){if(!mcpP){var c=window.claude;mcpP=c&&c.use?c.use("mcp").catch(function(){return null}):Promise.resolve(null)}return mcpP}
+function stamp(dk,m){var d=addDays(parse(dk),Math.floor(m/1440));m=((m%1440)+1440)%1440;return iso(d)+"T"+String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")+":00"}
+function evs(dk){var d=parse(dk),D=DY(),W=hm(D.set.wake),G=hm(D.set.gym),p=D.plans[dk]||{},g=gymFor(d),out=[];
+  function add(m,len,sum,desc,rem){out.push({m:m,len:len,summary:sum,description:desc,rem:rem})}
+  add(W,45,"Sveglia e routine","Giù dal letto, letto e stanza, denti, acqua, attivazione 5 minuti, colazione. Niente social.",0);
+  add(W+60,120,"Blocco 1 · "+(p.b1||b1Hint(dk)),"Telefono in un'altra stanza. 50 minuti di lavoro, 10 di pausa.",5);
+  add(W+300,120,"Blocco 2 · "+(p.b2||"Clienti e consegne"),"Telefono in un'altra stanza. 50 minuti di lavoro, 10 di pausa.",5);
+  add(W+450,60,"Blocco 3 · "+(p.b3||"Vendita"),"Un lead, una demo o un messaggio.",5);
+  if(d.getDay()===0)add(W+540,15,"Controllo settimanale","Canoni al mese, risparmi, clienti chiusi a distanza. Aggiornali in Autopilota.",0);
+  add(G,90,g?"Palestra · "+P[g.s].name:"Camminata 30-40 minuti",g?P[g.s].focus:"Giorno di riposo dai pesi.",30);
+  add(G+150,10,"Pianifica domani","Apri Autopilota e scrivi i 3 blocchi di domani.",0);
+  add(W+885,15,"Telefono in cucina, a letto","Sveglia domani alle "+tt(W)+".",0);
+  return out}
+function findId(x,depth){depth=depth||0;if(typeof x==="string"){try{x=JSON.parse(x)}catch(e){return null}}
+  if(!x||typeof x!=="object"||depth>3)return null;
+  if(typeof x.id==="string"&&x.id)return x.id; if(typeof x.eventId==="string"&&x.eventId)return x.eventId;
+  for(var k in x){var r=findId(x[k],depth+1);if(r)return r}return null}
+function calMsg(e){var c=e&&e.code;
+  if(c==="not_granted"||c==="capability_disabled"||c==="capability_removed")return "Il calendario si collega solo quando apri l'app da Claude.";
+  if(c==="server_not_connected"||c==="selection_required")return "Collega Google Calendar in claude.ai: Impostazioni, Connettori.";
+  if(c==="needs_reauth")return "Ricollega Google Calendar in claude.ai: Impostazioni, Connettori.";
+  if(c==="not_in_manifest"||c==="consent_required")return "Non hai dato il permesso al calendario. Tocca di nuovo e consenti.";
+  if(c==="approval_required")return "Serve la tua approvazione: tocca di nuovo il pulsante.";
+  if(c==="blocked_by_policy")return "Il tuo account non permette questa azione sul calendario.";
+  return "Calendario non raggiunto"+(e&&e.message?": "+String(e.message).slice(0,120):"")+". Riprova."}
+function calSync(dk){if(calBusy[dk])return;var D=DY(),p=D.plans[dk]||(D.plans[dk]={});p.cal=p.cal||{};p.cal.err="";calBusy[dk]=1;render();
+  var isT=dk===iso(today()),now=nowMin();
+  getMcp().then(function(m){if(!m)throw {code:"not_granted"};
+    var chain=Promise.resolve();
+    (p.cal.ids||[]).slice().forEach(function(id){chain=chain.then(function(){return m.callTool(CAL,"delete_event",{eventId:id,notificationLevel:"NONE"}).catch(function(e){if(e&&e.code==="tool_error")return;throw e}).then(function(){p.cal.ids=(p.cal.ids||[]).filter(function(x){return x!==id});commitQuiet()})})});
+    evs(dk).filter(function(ev){return !isT||ev.m+ev.len>now}).forEach(function(ev){chain=chain.then(function(){
+      return m.callTool(CAL,"create_event",{summary:ev.summary,description:ev.description,startTime:stamp(dk,ev.m),endTime:stamp(dk,ev.m+ev.len),overrideReminders:[{method:"popup",minutes:ev.rem}]}).then(function(r){var id=findId(r&&r.payload);p.cal.ids=p.cal.ids||[];if(id)p.cal.ids.push(id);commitQuiet()})})});
+    return chain.then(function(){calBusy[dk]=0;p.cal.ok=Date.now();p.cal.err="";commit();toast("Piano nel calendario, con gli avvisi.")})
+  }).catch(function(e){calBusy[dk]=0;p.cal.ok=0;p.cal.err=calMsg(e);commit()})}
+
+/* timer focus e passare dei minuti */
+var lastMin=-1;
+setInterval(function(){var D=S.day&&S.day.plans?S.day:null;if(!D)return;
+  var f=D.focus,left=focusLeft();
+  if(f&&left!==null){var n=document.getElementById("df-num"),b=document.getElementById("df-bar");
+    if(left>0){if(n)n.textContent=clock(left);if(b)b.style.width=Math.min(100,(1-left/(f.len*60000))*100)+"%"}
+    else if(!f.rang){f.rang=1;beep();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}toast(f.kind==="focus"?"50 minuti fatti. 10 di pausa.":"Pausa finita. Si riparte.");commitQuiet();if(tab==="giornata")safeRender()}}
+  var m=nowMin();if(m!==lastMin){var first=lastMin<0;lastMin=m;if(!first&&tab==="giornata")safeRender()}
+},1000);
+function safeRender(){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;render()}
+function readPlan(dk){var D=DY(),p=D.plans[dk]||(D.plans[dk]={});document.querySelectorAll('[data-in="dplan"][data-k="'+dk+'"]').forEach(function(el){p[el.dataset.b]=el.value.trim().slice(0,120)});return p}
+
 function render(){
   cw=curWeekRaw();
   var v=document.getElementById("view");
-  v.innerHTML=tab==="progressi"?viewProgressi():tab==="piano"?viewPiano():viewOggi();
+  v.innerHTML=tab==="giornata"?viewGiornata():tab==="progressi"?viewProgressi():tab==="piano"?viewPiano():viewOggi();
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   v.querySelectorAll("[data-bar]").forEach(function(el){var k=el.dataset.bar,val=+el.dataset.val,p=prev[k]||0;
     animBar(el,p,val);prev[k]=val});
@@ -737,6 +931,24 @@ var IN={
   start:function(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;S.start=iso(monday(parse(v)));S.from=S.start;goToday();commit()},
   startw:function(v){var n=num(v);if(n===null||n<30||n>250)return;S.startWeight=n;commit()}
 };
+
+ACT.dtick=function(d){var D=DY(),t=today(),dk=iso(t),dn=D.done[dk]||(D.done[dk]={}),before=score(t).p;dn[d.id]=dn[d.id]?0:1;hit="d:"+d.id;
+  if(dn[d.id]&&/^b\d$/.test(d.id)&&D.focus)D.focus=null;
+  commit();var after=score(t).p;
+  if(before<.8&&after>=.8)toast("Giornata vinta. "+dStreak()+" di fila.");else if(dn[d.id]&&after>=1)toast("Tutto fatto oggi.")};
+ACT.dgym=function(){tab="oggi";goToday();try{history.replaceState(null,"","#oggi")}catch(e){}window.scrollTo(0,0);render()};
+ACT.dgoplan=function(){var el=document.getElementById("plan-"+iso(addDays(today(),1)));if(el){el.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"});var i=el.querySelector("input");if(i)setTimeout(function(){i.focus()},350)}};
+ACT.dgogoal=function(){openGoal=true;render();var el=document.getElementById("goal");if(el)el.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"})};
+ACT.dconfirm=function(d){var p=readPlan(d.k);if(!p.b1&&!p.b2&&!p.b3){toast("Scrivi almeno il Blocco 1.");return}p.ok=Date.now();p.dirty=0;commit();calSync(d.k)};
+ACT.dfocus=function(d){DY().focus={t0:Date.now(),len:+d.len,kind:d.kind,dk:iso(today())};wake();commit()};
+ACT.dfstop=function(){DY().focus=null;commit()};
+ACT.dgoal=function(){var D=DY(),v={};["can","sav","rem"].forEach(function(k){var el=document.getElementById("goal-"+k),n=el?num(el.value.replace(/\./g,"")):null;v[k]=n===null?0:Math.max(0,Math.round(n))});
+  v.at=iso(today());D.goal=v;var t=today();if(t.getDay()===0){var dn=D.done[iso(t)]||(D.done[iso(t)]={});dn.rev=1}openGoal=false;commit();toast("Numeri salvati.")};
+IN.dplan=function(v,d){var D=DY(),p=D.plans[d.k]||(D.plans[d.k]={});p[d.b]=v.trim().slice(0,120);if(p.ok)p.dirty=1;
+  if(d.now)commit();else commitQuiet()};
+IN.dwake=function(v){if(/^\d\d:\d\d$/.test(v)){DY().set.wake=v;commit()}};
+IN.dgym=function(v){if(/^\d\d:\d\d$/.test(v)){DY().set.gym=v;commit()}};
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".tin"))e.target.blur()});
 document.addEventListener("click",function(e){var t=e.target.closest("[data-act]");if(t&&!t.disabled&&ACT[t.dataset.act])ACT[t.dataset.act](t.dataset)});
 document.addEventListener("focusin",function(e){var t=e.target;if(t&&t.matches&&t.matches(".step input")){if(!num(t.value)){t.value="";return}var v0=t.value;setTimeout(function(){try{if(t.value===v0)t.select()}catch(x){}},0)}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.matches&&e.target.matches(".step input"))e.target.blur()});
